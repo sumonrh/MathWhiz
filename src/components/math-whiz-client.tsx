@@ -54,7 +54,7 @@ export default function MathWhizClient() {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Could not generate a new problem. Please try again.',
+        description: res.error || 'Could not generate a new problem. Please try again.',
       });
       setGameState('home');
       return null;
@@ -136,27 +136,33 @@ export default function MathWhizClient() {
       type: isCorrect ? 'correct' : 'incorrect',
       message: isCorrect ? 'Great job!' : `The correct answer was ${currentProblem.answer}`,
     });
+    
+    const updatedPrevQuestions = [...previousQuestions, currentProblem.question];
 
     setTimeout(() => {
       setFeedback(null);
       
       const nextProblemNumber = problemNumber + 1;
+
       if (nextProblemNumber <= PROBLEMS_PER_ROUND) {
         const showNextProblem = (problem: CurrentProblem) => {
           setCurrentProblem(problem);
           setProblemNumber(nextProblemNumber);
           setPreviousQuestions(prev => [...prev, problem.question]);
-          nextProblemRef.current = null; // Clear the ref
+          nextProblemRef.current = null;
         }
 
         if (nextProblemRef.current) {
           showNextProblem(nextProblemRef.current);
         } else {
-          // Fallback in case pre-fetching is slow or failed
+          setGameState('loading');
           isFetchingNext.current = true;
-          fetchProblem(problemType, difficulty, previousQuestions).then((problem) => {
+          fetchProblem(problemType, difficulty, updatedPrevQuestions).then((problem) => {
             if (problem) {
+              setGameState('playing');
               showNextProblem(problem);
+            } else {
+              setGameState('home');
             }
             isFetchingNext.current = false;
           });
@@ -175,7 +181,7 @@ export default function MathWhizClient() {
         return (
           <div className="flex flex-col items-center justify-center h-64">
             <Loader className="h-12 w-12 animate-spin text-primary" />
-            <p className="mt-4 text-muted-foreground">Generating your first math problem...</p>
+            <p className="mt-4 text-muted-foreground">Generating your next math problem...</p>
           </div>
         );
       case 'playing':

@@ -55,23 +55,24 @@ const generateMathProblemPrompt = ai.definePrompt({
   tools: [calculatorTool],
   prompt: `You are an AI that generates math problems for a student in 4th or 5th grade.
 Generate a {{problemType}} problem with a difficulty of {{difficulty}} out of 10.
-The problem should be solvable with a single numerical answer appropriate for this grade level.
+The problem must have a single numerical answer.
 
-The difficulty should scale as follows for a 4th or 5th grader:
-- 1-2: Basic arithmetic (two-digit addition/subtraction, single-digit multiplication).
-- 3-4: Multi-digit multiplication (2-digit by 2-digit), basic division with remainders, and introduction to simple fractions.
-- 5-6: Multi-step problems using all four operations (PEMDAS), comparing fractions, and basic decimal operations (addition/subtraction).
-- 7-8: Advanced fraction operations (addition/subtraction with unlike denominators, multiplication of fractions), and decimal multiplication/division.
-- 9-10: Complex, multi-step word problems that combine fractions, decimals, and order of operations. May include simple geometry concepts like area and perimeter of rectangles.
+The difficulty should scale for a 4th or 5th grader as follows:
+- 1-3: Basic arithmetic (addition, subtraction, multiplication, simple division).
+- 4-6: Multi-step problems, introduction to fractions and decimals.
+- 7-8: Advanced fraction and decimal operations.
+- 9-10: Complex multi-step word problems involving fractions, decimals, and basic geometry.
 
-Do not generate a problem that is the same as any of the following:
+Do not repeat any of these previous questions:
 {{#if previousQuestions}}
 {{#each previousQuestions}}
 - {{{this}}}
 {{/each}}
+{{else}}
+(No previous questions)
 {{/if}}
 
-Use the calculator tool to determine the correct answer for the question you generate.
+Use the calculator tool to find the correct answer for the question you generate.
 Return the question and the answer.
 `,
 });
@@ -84,6 +85,9 @@ const generateMathProblemFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await generateMathProblemPrompt(input);
-    return output!;
+    if (!output) {
+        throw new Error("Failed to generate a math problem.");
+    }
+    return output;
   }
 );
