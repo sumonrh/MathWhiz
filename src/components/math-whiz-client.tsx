@@ -29,8 +29,7 @@ export default function MathWhizClient() {
   const [grade, setGrade] = useState('');
   const [previousQuestions, setPreviousQuestions] = useState<string[]>([]);
   const { toast } = useToast();
-
-  const nextProblemRef = useRef<CurrentProblem | null>(null);
+  
   const isFetchingRef = useRef(false);
 
   const getGrade = (finalScore: number) => {
@@ -42,10 +41,10 @@ export default function MathWhizClient() {
   };
 
   const fetchProblem = useCallback(async (type: ProblemType, diff: number, prevQuestions: string[]) => {
-    if (isFetchingRef.current) return;
+    if (isFetchingRef.current) return null;
     isFetchingRef.current = true;
 
-    if (gameState !== 'playing') {
+    if (problemNumber === 0) {
         setGameState('loading');
     }
 
@@ -54,7 +53,7 @@ export default function MathWhizClient() {
       difficulty: diff,
       previousQuestions: prevQuestions,
     });
-
+    
     isFetchingRef.current = false;
 
     if (res.success && res.data) {
@@ -68,26 +67,38 @@ export default function MathWhizClient() {
       setGameState('home');
       return null;
     }
-  }, [toast, gameState]);
+  }, [toast, problemNumber]);
 
-  const startInitialProblemFetch = useCallback(async (type: ProblemType, diff: number, prevQuestions: string[]) => {
-      const problem = await fetchProblem(type, diff, prevQuestions);
-      if (problem) {
-          setCurrentProblem(problem);
-          setPreviousQuestions(prev => [...prev, problem.question]);
-          setGameState('playing');
-      }
-  }, [fetchProblem]);
+
+  const loadNextProblem = useCallback(async () => {
+    if (!problemType) return;
+    
+    const problem = await fetchProblem(problemType, difficulty, previousQuestions);
+    
+    if (problem) {
+      setCurrentProblem(problem);
+      if(gameState !== 'playing') setGameState('playing');
+    } else if (gameState !== 'home') {
+      // If fetching fails, go back to home screen
+      setGameState('home');
+    }
+  }, [problemType, difficulty, previousQuestions, fetchProblem, gameState]);
+  
+  
+  useEffect(() => {
+    if (gameState === 'playing' && problemNumber > 0) {
+      loadNextProblem();
+    }
+  }, [problemNumber, gameState]);
 
 
   const handleStartGame = (type: ProblemType) => {
     setProblemType(type);
     setDifficulty(1);
     setScore(0);
-    setProblemNumber(1);
     setPreviousQuestions([]);
-    nextProblemRef.current = null;
-    startInitialProblemFetch(type, 1, []);
+    setGameState('playing');
+    setProblemNumber(1);
   };
 
   const handleNextRound = () => {
@@ -95,61 +106,35 @@ export default function MathWhizClient() {
     const newDifficulty = difficulty + 1;
     setDifficulty(newDifficulty);
     setScore(0);
-    setProblemNumber(1);
     setPreviousQuestions([]);
-    nextProblemRef.current = null;
-    startInitialProblemFetch(problemType, newDifficulty, []);
+    setProblemNumber(1);
+    setGameState('playing');
   }
 
   const handleEndGame = () => {
     setGameState('home');
     setCurrentProblem(null);
+    setProblemNumber(0);
   };
 
   const handleAnswerSubmit = (userAnswerStr: string) => {
     if (!currentProblem || !problemType) return;
 
     const isCorrect = userAnswerStr.trim() === currentProblem.answer.trim();
+    const newScore = score + (isCorrect ? (100 / PROBLEMS_PER_ROUND) : 0);
+    setScore(newScore);
 
     setFeedback({
       type: isCorrect ? 'correct' : 'incorrect',
       message: isCorrect ? 'Great job!' : `The correct answer was ${currentProblem.answer}`,
     });
-    
-    const newScore = score + (isCorrect ? (100 / PROBLEMS_PER_ROUND) : 0);
-    setScore(newScore);
-    
-    const allPrevQuestions = [...previousQuestions, currentProblem.question];
-
-    // Pre-fetch the next problem
-    if (problemNumber < PROBLEMS_PER_ROUND) {
-      fetchProblem(problemType, difficulty, allPrevQuestions).then(problem => {
-          nextProblemRef.current = problem;
-      });
-    }
 
     setTimeout(() => {
       setFeedback(null);
+      setPreviousQuestions(prev => [...prev, currentProblem.question]);
+      
       if (problemNumber < PROBLEMS_PER_ROUND) {
         setProblemNumber(prev => prev + 1);
-        
-        let nextProblem = nextProblemRef.current;
-        nextProblemRef.current = null;
-
-        if (nextProblem) {
-            setCurrentProblem(nextProblem);
-            setPreviousQuestions(prev => [...prev, nextProblem!.question]);
-        } else {
-            // Fallback in case pre-fetching is slow
-            if (problemType) {
-              fetchProblem(problemType, difficulty, allPrevQuestions).then(problem => {
-                if(problem) {
-                  setCurrentProblem(problem);
-                  setPreviousQuestions(prev => [...prev, problem.question]);
-                }
-              });
-            }
-        }
       } else {
         setGrade(getGrade(newScore));
         setGameState('dashboard');
@@ -168,6 +153,14 @@ export default function MathWhizClient() {
           </div>
         );
       case 'playing':
+         if (!currentProblem && problemNumber > 0) {
+            return (
+                <div className="flex flex-col items-center justify-center h-64">
+                    <Loader className="h-12 w-12 animate-spin text-primary" />
+                    <p className="mt-4 text-muted-foreground">Generating problem...</p>
+                </div>
+            );
+        }
         return (
           <ProblemScreen
             problem={currentProblem}
