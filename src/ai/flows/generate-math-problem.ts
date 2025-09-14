@@ -57,6 +57,13 @@ const generateMathProblemPrompt = ai.definePrompt({
 Generate a {{problemType}} problem with a difficulty of {{difficulty}} out of 10.
 The problem should be solvable with a single numerical answer.
 
+The difficulty should scale as follows:
+- 1-2: Basic arithmetic (addition, subtraction, single-digit multiplication).
+- 3-4: Multi-digit multiplication, division, simple fractions.
+- 5-6: Multi-step problems, order of operations, decimals.
+- 7-8: Percentages, ratios, basic algebra (solve for x).
+- 9-10: More complex algebra, word problems requiring multi-step reasoning, exponents, or square roots.
+
 Do not generate a problem that is the same as any of the following:
 {{#if previousQuestions}}
 {{#each previousQuestions}}
