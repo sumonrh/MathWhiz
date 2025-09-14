@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
-import { X, Check, LogOut } from 'lucide-react';
+import { X, Check, Home } from 'lucide-react';
 import { SoccerBallIcon, SoccerGoalIcon } from './icons';
 
 interface ProblemScreenProps {
@@ -61,7 +61,7 @@ export default function ProblemScreen({
             {problem?.question}
         </CardTitle>
         <div className="absolute top-4 right-4 flex gap-2">
-            <Button variant="ghost" size="icon" onClick={onEndGame} aria-label="End Game"><LogOut className="h-5 w-5"/></Button>
+            <Button variant="ghost" size="icon" onClick={onEndGame} aria-label="Home"><Home className="h-5 w-5"/></Button>
         </div>
       </CardHeader>
       <CardContent>
