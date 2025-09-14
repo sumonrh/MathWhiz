@@ -83,11 +83,15 @@ const generateMathProblemFlow = ai.defineFlow(
     inputSchema: GenerateMathProblemInputSchema,
     outputSchema: GenerateMathProblemOutputSchema,
   },
-  async input => {
-    const {output} = await generateMathProblemPrompt(input);
-    if (!output) {
-        throw new Error("Failed to generate a math problem.");
+  async (input) => {
+    let attempts = 0;
+    while (attempts < 3) {
+      const {output} = await generateMathProblemPrompt(input);
+      if (output) {
+        return output;
+      }
+      attempts++;
     }
-    return output;
+    throw new Error('Failed to generate a math problem after 3 attempts.');
   }
 );
