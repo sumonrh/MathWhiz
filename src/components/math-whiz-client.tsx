@@ -115,15 +115,16 @@ export default function MathWhizClient() {
       type: isCorrect ? 'correct' : 'incorrect',
       message: isCorrect ? 'Great job!' : `The correct answer was ${currentProblem.answer}`,
     });
-
+    
     const newScore = score + (isCorrect ? (100 / PROBLEMS_PER_ROUND) : 0);
     setScore(newScore);
     
-    const allPrevQuestions = [...previousQuestions, currentProblem.question];
+    const updatedPrevQuestions = [...previousQuestions, currentProblem.question];
+    setPreviousQuestions(updatedPrevQuestions);
 
     // Pre-fetch the next problem
     if (problemNumber < PROBLEMS_PER_ROUND) {
-      fetchProblem(problemType, difficulty, allPrevQuestions).then(problem => {
+      fetchProblem(problemType, difficulty, updatedPrevQuestions).then(problem => {
           nextProblemRef.current = problem;
       });
     }
@@ -140,7 +141,12 @@ export default function MathWhizClient() {
         } else {
             // Fallback in case pre-fetching is slow
             if (problemType) {
-              startInitialProblemFetch(problemType, difficulty, allPrevQuestions);
+              fetchProblem(problemType, difficulty, updatedPrevQuestions).then(problem => {
+                if(problem) {
+                  setCurrentProblem(problem);
+                  setPreviousQuestions(prev => [...prev, problem.question]);
+                }
+              });
             }
         }
       } else {
