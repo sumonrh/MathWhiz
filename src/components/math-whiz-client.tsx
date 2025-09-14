@@ -92,9 +92,9 @@ export default function MathWhizClient() {
   }, [gameState, problemType, difficulty, previousQuestions, problemNumber, fetchProblem]);
 
 
-  const handleStartGame = (type: ProblemType) => {
+  const handleStartGame = (type: ProblemType, selectedDifficulty: number) => {
     setProblemType(type);
-    setDifficulty(1);
+    setDifficulty(selectedDifficulty);
     setScore(0);
     setProblemNumber(0);
     setPreviousQuestions([]);
@@ -104,17 +104,8 @@ export default function MathWhizClient() {
     setGameState('playing');
   };
 
-  const handleNextRound = () => {
-    if (!problemType) return;
-    const newDifficulty = difficulty + 1;
-    setDifficulty(newDifficulty);
-    setScore(0);
-    setProblemNumber(0);
-    setPreviousQuestions([]);
-    setCurrentProblem(null);
-    nextProblemRef.current = null;
-    isFetchingNext.current = false;
-    setGameState('playing');
+  const handlePlayAgain = () => {
+    setGameState('home');
   }
 
   const handleEndGame = () => {
@@ -209,7 +200,7 @@ export default function MathWhizClient() {
           <Dashboard
             score={score}
             grade={grade}
-            onPlayAgain={handleNextRound}
+            onPlayAgain={handlePlayAgain}
             difficulty={difficulty}
           />
         );
