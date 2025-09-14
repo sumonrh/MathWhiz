@@ -53,15 +53,16 @@ const generateMathProblemPrompt = ai.definePrompt({
   input: {schema: GenerateMathProblemInputSchema},
   output: {schema: GenerateMathProblemOutputSchema},
   tools: [calculatorTool],
-  prompt: `You are an AI that generates math problems for a student in 4th or 5th grade.
+  prompt: `You are an AI that generates math problems for students from 4th to 9th grade.
 Generate a {{problemType}} problem with a difficulty of {{difficulty}} out of 10.
 The problem must have a single numerical answer.
 
-The difficulty should scale for a 4th or 5th grader as follows:
-- 1-3: Basic arithmetic (addition, subtraction, multiplication, simple division).
-- 4-6: Multi-step problems, introduction to fractions and decimals.
-- 7-8: Advanced fraction and decimal operations.
-- 9-10: Complex multi-step word problems involving fractions, decimals, and basic geometry.
+The difficulty should scale for a student as follows:
+- 1-3 (4th-5th Grade): Basic arithmetic (addition, subtraction, multiplication, simple division).
+- 4-6 (6th-7th Grade): Multi-step problems, introduction to fractions, decimals, and percentages.
+- 7-8 (8th Grade): Advanced fraction and decimal operations, ratios, and basic geometry (area, perimeter).
+- 9 (9th Grade): Complex multi-step word problems involving fractions, decimals, and geometry.
+- 10 (9th Grade): Introduction to algebra, such as solving simple linear equations (e.g., '2x + 5 = 15').
 
 Do not repeat any of these previous questions:
 {{#if previousQuestions}}
