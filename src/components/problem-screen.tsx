@@ -53,12 +53,12 @@ export default function ProblemScreen({
   return (
     <Card className="w-full text-center shadow-lg border-2 border-primary/20 animate-in fade-in-50">
       <CardHeader className="relative">
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 flex gap-2">
-            <Button variant="ghost" size="icon" onClick={onEndGame} aria-label="Home"><Home className="h-5 w-5"/></Button>
-        </div>
-        <div className="flex justify-between items-center pt-12 mb-2">
+        <div className="flex justify-between items-center pt-4">
             <span className="text-sm font-semibold capitalize text-muted-foreground">Problem {problemNumber} of {totalProblems}</span>
             <span className="text-sm font-semibold text-muted-foreground">Difficulty Level: {difficulty}</span>
+        </div>
+        <div className="flex justify-center my-2">
+            <Button variant="ghost" size="icon" onClick={onEndGame} aria-label="Home"><Home className="h-5 w-5"/></Button>
         </div>
         <CardTitle className="font-headline text-xl md:text-2xl my-4 h-40 flex items-center justify-center p-4 overflow-y-auto">
             {problem?.question}
