@@ -54,8 +54,14 @@ const generateMathProblemPrompt = ai.definePrompt({
   output: {schema: GenerateMathProblemOutputSchema},
   tools: [calculatorTool],
   prompt: `You are an AI that generates math problems for students from 4th to 9th grade.
-Generate a {{problemType}} problem with a difficulty of {{difficulty}} out of 10.
+Generate a math problem with a difficulty of {{difficulty}} out of 10.
 The problem must have a single numerical answer.
+
+{{#if (eq problemType "number")}}
+Generate a number problem. This means the question should be a direct mathematical expression (e.g., "5 * (3 + 2)"). Do not generate a word problem.
+{{else}}
+Generate a word problem. This means the question should be a story or scenario that requires a mathematical solution.
+{{/if}}
 
 The difficulty should scale for a student as follows:
 - 1-3 (4th-5th Grade): Basic arithmetic (addition, subtraction, multiplication, simple division).
