@@ -97,6 +97,11 @@ export default function ProblemScreen({
               </>
           )}
         </div>
+        {!feedback && (
+          <p className="text-muted-foreground text-sm mt-2">
+            If you're right, you'll score a goal! If you're wrong, you'll miss.
+          </p>
+        )}
       </CardContent>
       <CardFooter className="flex flex-col gap-4">
         <Progress value={progress} className="w-full h-3" />
