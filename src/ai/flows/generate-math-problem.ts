@@ -10,7 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import {eval} from 'mathjs';
+import {evaluate} from 'mathjs';
 
 const GenerateMathProblemInputSchema = z.object({
   problemType: z.enum(['number', 'word']).describe('The type of math problem to generate.'),
@@ -39,7 +39,7 @@ const calculatorTool = ai.defineTool(
     },
     async (input) => {
       try {
-        return eval(input.expression).toString();
+        return evaluate(input.expression).toString();
       } catch (e) {
         return 'Invalid expression';
       }
