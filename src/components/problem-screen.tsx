@@ -57,7 +57,7 @@ export default function ProblemScreen({
             <span className="text-sm font-semibold capitalize text-muted-foreground">Problem {problemNumber} of {totalProblems}</span>
             <span className="text-sm font-semibold text-muted-foreground">Difficulty Level: {difficulty}</span>
         </div>
-        <CardTitle className="font-headline text-2xl md:text-3xl my-8 h-32 flex items-center justify-center p-4 overflow-y-auto">
+        <CardTitle className="font-headline text-xl md:text-2xl my-4 h-40 flex items-center justify-center p-4 overflow-y-auto">
             {problem?.question}
         </CardTitle>
         <div className="absolute top-4 right-4 flex gap-2">
@@ -65,7 +65,7 @@ export default function ProblemScreen({
         </div>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-4 items-center justify-center">
+        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-4 items-center justify-center mt-4">
           <Input
             ref={inputRef}
             type="text"
