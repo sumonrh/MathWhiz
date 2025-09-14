@@ -15,6 +15,7 @@ import {evaluate} from 'mathjs';
 const GenerateMathProblemInputSchema = z.object({
   problemType: z.enum(['number', 'word']).describe('The type of math problem to generate.'),
   difficulty: z.number().int().min(1).max(10).describe('The difficulty level of the problem (1-10).'),
+  previousQuestions: z.array(z.string()).describe('A list of questions that have already been generated in this round.'),
 });
 export type GenerateMathProblemInput = z.infer<typeof GenerateMathProblemInputSchema>;
 
@@ -55,6 +56,14 @@ const generateMathProblemPrompt = ai.definePrompt({
   prompt: `You are an AI that generates math problems for a student.
 Generate a {{problemType}} problem with a difficulty of {{difficulty}} out of 10.
 The problem should be solvable with a single numerical answer.
+
+Do not generate a problem that is the same as any of the following:
+{{#if previousQuestions}}
+{{#each previousQuestions}}
+- {{{this}}}
+{{/each}}
+{{/if}}
+
 Use the calculator tool to determine the correct answer for the question you generate.
 Return the question and the answer.
 `,

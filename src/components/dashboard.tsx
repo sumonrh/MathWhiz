@@ -23,7 +23,7 @@ export default function Dashboard({
         <Card>
             <CardHeader>
                 <CardTitle className="font-headline text-3xl">Round Complete!</CardTitle>
-                <CardDescription>Here's how you did in round {difficulty - 1}.</CardDescription>
+                <CardDescription>Here's how you did in round {difficulty}.</CardDescription>
             </CardHeader>
             <CardContent className="text-center space-y-4">
                 <div>
@@ -41,7 +41,7 @@ export default function Dashboard({
             </CardContent>
              <CardFooter>
                 <Button onClick={onPlayAgain} className="w-full" size="lg">
-                    Start Round {difficulty}
+                    Start Round {difficulty + 1}
                 </Button>
             </CardFooter>
         </Card>

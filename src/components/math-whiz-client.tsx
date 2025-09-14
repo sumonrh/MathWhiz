@@ -27,6 +27,7 @@ export default function MathWhizClient() {
   const [problemNumber, setProblemNumber] = useState(0);
   const [feedback, setFeedback] = useState<{ type: 'correct' | 'incorrect'; message: string } | null>(null);
   const [grade, setGrade] = useState('');
+  const [previousQuestions, setPreviousQuestions] = useState<string[]>([]);
   const { toast } = useToast();
 
   const getGrade = (finalScore: number) => {
@@ -37,14 +38,16 @@ export default function MathWhizClient() {
     return 'F';
   };
 
-  const fetchProblem = useCallback(async (type: ProblemType, diff: number) => {
+  const fetchProblem = useCallback(async (type: ProblemType, diff: number, prevQuestions: string[]) => {
     setGameState('loading');
     const res = await generateMathProblemAction({
       problemType: type,
       difficulty: diff,
+      previousQuestions: prevQuestions,
     });
     if (res.success && res.data) {
       setCurrentProblem(res.data);
+      setPreviousQuestions(prev => [...prev, res.data!.question]);
       setGameState('playing');
     } else {
       toast({
@@ -62,7 +65,8 @@ export default function MathWhizClient() {
     setDifficulty(1);
     setScore(0);
     setProblemNumber(1);
-    fetchProblem(type, 1);
+    setPreviousQuestions([]);
+    fetchProblem(type, 1, []);
   };
 
   const handleNextRound = () => {
@@ -71,7 +75,8 @@ export default function MathWhizClient() {
     setDifficulty(newDifficulty);
     setScore(0);
     setProblemNumber(1);
-    fetchProblem(problemType, newDifficulty);
+    setPreviousQuestions([]);
+    fetchProblem(problemType, newDifficulty, []);
   }
 
   const handleEndGame = () => {
@@ -96,7 +101,7 @@ export default function MathWhizClient() {
       if (problemNumber < PROBLEMS_PER_ROUND) {
         setProblemNumber(prev => prev + 1);
         setScore(newScore);
-        fetchProblem(problemType, difficulty);
+        fetchProblem(problemType, difficulty, previousQuestions);
       } else {
         setScore(newScore);
         setGrade(getGrade(newScore));
@@ -133,7 +138,7 @@ export default function MathWhizClient() {
             score={score}
             grade={grade}
             onPlayAgain={handleNextRound}
-            difficulty={difficulty + 1}
+            difficulty={difficulty}
           />
         );
       case 'home':
