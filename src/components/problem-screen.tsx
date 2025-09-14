@@ -80,9 +80,10 @@ export default function ProblemScreen({
           </Button>
         </form>
         <div className="h-40 mt-6 flex items-center justify-center relative">
-          {feedback && (
+            <SoccerGoalIcon className="w-48 h-24 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+            {!feedback && <SoccerBallIcon className={`w-8 h-8 absolute bottom-0`} />}
+            {feedback && (
               <>
-                <SoccerGoalIcon className="w-48 h-24 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
                 <SoccerBallIcon className={`w-8 h-8 absolute bottom-0 ${feedbackAnimationClass}`} />
                 <div
                     className={`flex items-center gap-2 text-2xl font-bold animate-in fade-in zoom-in-50 absolute bottom-0 ${
