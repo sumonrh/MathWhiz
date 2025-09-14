@@ -57,7 +57,7 @@ export default function ProblemScreen({
             <span className="text-sm font-semibold capitalize text-muted-foreground">Problem {problemNumber} of {totalProblems}</span>
             <span className="text-sm font-semibold text-muted-foreground">Difficulty Level: {difficulty}</span>
         </div>
-        <CardTitle className="font-headline text-3xl md:text-4xl my-8 h-32 flex items-center justify-center p-4">
+        <CardTitle className="font-headline text-3xl md:text-4xl my-8 h-32 flex items-center justify-center p-4 overflow-y-auto">
             {problem?.question}
         </CardTitle>
         <div className="absolute top-4 right-4 flex gap-2">
