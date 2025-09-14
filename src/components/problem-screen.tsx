@@ -5,28 +5,25 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
-import { X, Check, BarChart2, LogOut } from 'lucide-react';
-import type { Operation } from '@/lib/math';
+import { X, Check, LogOut } from 'lucide-react';
 
 interface ProblemScreenProps {
-  problem: { question: string; answer: number; startTime: number } | null;
-  operation: Operation | null;
-  difficulty: number;
+  problem: { question: string; answer: string } | null;
   feedback: { type: 'correct' | 'incorrect'; message: string } | null;
-  score: { correct: number; incorrect: number };
+  problemNumber: number;
+  totalProblems: number;
+  difficulty: number;
   onAnswerSubmit: (answer: string) => void;
-  onViewDashboard: () => void;
   onEndGame: () => void;
 }
 
 export default function ProblemScreen({
   problem,
-  operation,
-  difficulty,
   feedback,
-  score,
+  problemNumber,
+  totalProblems,
+  difficulty,
   onAnswerSubmit,
-  onViewDashboard,
   onEndGame
 }: ProblemScreenProps) {
   const [answer, setAnswer] = useState('');
@@ -46,23 +43,19 @@ export default function ProblemScreen({
     }
   };
 
-  const totalQuestions = score.correct + score.incorrect;
-  const accuracy = totalQuestions > 0 ? (score.correct / totalQuestions) * 100 : 100;
-  
-  const difficultyLabels = ['Super Easy', 'Easy', 'Medium', 'Hard', 'Genius'];
+  const progress = (problemNumber / totalProblems) * 100;
 
   return (
-    <Card className="w-full text-center shadow-lg border-2 border-primary/20 animate-fade-in">
+    <Card className="w-full text-center shadow-lg border-2 border-primary/20 animate-in fade-in-50">
       <CardHeader className="relative">
         <div className="flex justify-between items-center mb-2">
-            <span className="text-sm font-semibold capitalize text-muted-foreground">{operation}</span>
-            <span className="text-sm font-semibold text-muted-foreground">Level: {difficultyLabels[difficulty-1]}</span>
+            <span className="text-sm font-semibold capitalize text-muted-foreground">Problem {problemNumber} of {totalProblems}</span>
+            <span className="text-sm font-semibold text-muted-foreground">Difficulty Level: {difficulty}</span>
         </div>
-        <CardTitle className="font-headline text-5xl md:text-6xl my-8 h-20 flex items-center justify-center">
-            {problem?.question} = ?
+        <CardTitle className="font-headline text-3xl md:text-4xl my-8 h-32 flex items-center justify-center p-4">
+            {problem?.question}
         </CardTitle>
         <div className="absolute top-4 right-4 flex gap-2">
-            <Button variant="ghost" size="icon" onClick={onViewDashboard} aria-label="View Progress"><BarChart2 className="h-5 w-5"/></Button>
             <Button variant="ghost" size="icon" onClick={onEndGame} aria-label="End Game"><LogOut className="h-5 w-5"/></Button>
         </div>
       </CardHeader>
@@ -70,7 +63,7 @@ export default function ProblemScreen({
         <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-4 items-center justify-center">
           <Input
             ref={inputRef}
-            type="number"
+            type="text"
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             placeholder="Your Answer"
@@ -95,17 +88,7 @@ export default function ProblemScreen({
         </div>
       </CardContent>
       <CardFooter className="flex flex-col gap-4">
-        <div className="flex justify-between w-full">
-            <div className="text-left">
-                <p className="text-sm text-muted-foreground">Score</p>
-                <p className="text-xl font-bold">{score.correct}</p>
-            </div>
-            <div className="text-right">
-                <p className="text-sm text-muted-foreground">Accuracy</p>
-                <p className="text-xl font-bold">{accuracy.toFixed(0)}%</p>
-            </div>
-        </div>
-        <Progress value={accuracy} className="w-full h-3" />
+        <Progress value={progress} className="w-full h-3" />
       </CardFooter>
     </Card>
   );

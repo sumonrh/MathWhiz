@@ -1,76 +1,39 @@
 'use client';
 
-import { useState } from 'react';
-import type { FC } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Slider } from '@/components/ui/slider';
-import { AdditionIcon, SubtractionIcon, MultiplicationIcon, DivisionIcon } from '@/components/icons';
-import type { Operation } from '@/lib/math';
-import { cn } from '@/lib/utils';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { BrainCircuit, BookText } from 'lucide-react';
+import type { ProblemType } from '@/components/math-whiz-client';
 
 interface HomeScreenProps {
-  onStartGame: (operation: Operation, difficulty: number) => void;
+  onStartGame: (problemType: ProblemType) => void;
 }
 
-const operations: { name: Operation; icon: FC<React.SVGProps<SVGSVGElement>> }[] = [
-  { name: 'addition', icon: AdditionIcon },
-  { name: 'subtraction', icon: SubtractionIcon },
-  { name: 'multiplication', icon: MultiplicationIcon },
-  { name: 'division', icon: DivisionIcon },
-];
-
 export default function HomeScreen({ onStartGame }: HomeScreenProps) {
-  const [selectedOperation, setSelectedOperation] = useState<Operation>('addition');
-  const [difficulty, setDifficulty] = useState(2);
-  const difficultyLabels = ['Super Easy', 'Easy', 'Medium', 'Hard', 'Genius'];
-
   return (
-    <Card className="w-full shadow-lg border-2 border-primary/20">
+    <Card className="w-full shadow-lg border-2 border-primary/20 animate-in fade-in-50">
       <CardHeader>
         <CardTitle className="font-headline text-3xl">Choose Your Challenge</CardTitle>
-        <CardDescription>Select a math skill and a difficulty to begin.</CardDescription>
+        <CardDescription>Select a problem type to begin.</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-8">
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-foreground">1. Pick a Skill</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {operations.map(({ name, icon: Icon }) => (
-              <Button
-                key={name}
-                variant="outline"
-                className={cn(
-                  'h-24 flex-col gap-2 capitalize text-lg transition-all duration-200 transform hover:scale-105',
-                  selectedOperation === name ? 'bg-accent text-accent-foreground border-accent ring-2 ring-accent' : 'bg-secondary'
-                )}
-                onClick={() => setSelectedOperation(name)}
-              >
-                <Icon className="w-8 h-8" />
-                {name}
-              </Button>
-            ))}
-          </div>
-        </div>
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-foreground">2. Set Difficulty</h3>
-           <div className="flex items-center gap-4">
-            <Slider
-              min={1}
-              max={5}
-              step={1}
-              value={[difficulty]}
-              onValueChange={(value) => setDifficulty(value[0])}
-              className="my-4"
-            />
-             <span className="font-semibold text-accent-foreground bg-accent px-3 py-1 rounded-md w-28 text-center">{difficultyLabels[difficulty - 1]}</span>
-           </div>
-        </div>
-      </CardContent>
-      <CardFooter>
-        <Button size="lg" className="w-full text-xl font-bold" onClick={() => onStartGame(selectedOperation, difficulty)}>
-          Start Game
+      <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Button
+            variant="outline"
+            className="h-32 flex-col gap-2 text-lg transition-all duration-200 transform hover:scale-105 hover:bg-accent/80"
+            onClick={() => onStartGame('number')}
+        >
+            <BrainCircuit className="w-10 h-10" />
+            Number Problems
         </Button>
-      </CardFooter>
+        <Button
+            variant="outline"
+            className="h-32 flex-col gap-2 text-lg transition-all duration-200 transform hover:scale-105 hover:bg-accent/80"
+            onClick={() => onStartGame('word')}
+        >
+            <BookText className="w-10 h-10" />
+            Word Problems
+        </Button>
+      </CardContent>
     </Card>
   );
 }

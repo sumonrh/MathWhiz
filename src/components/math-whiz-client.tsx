@@ -1,161 +1,139 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import HomeScreen from '@/components/home-screen';
 import ProblemScreen from '@/components/problem-screen';
 import Dashboard from '@/components/dashboard';
-import { generateProblem } from '@/lib/math';
-import type { Operation } from '@/lib/math';
-import { adjustDifficultyAction, getPersonalizedTipsAction } from '@/app/actions';
+import { generateMathProblemAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
+import { Loader } from 'lucide-react';
 
-export type GameState = 'home' | 'playing' | 'dashboard';
+export type GameState = 'home' | 'playing' | 'dashboard' | 'loading';
+export type ProblemType = 'number' | 'word';
 
-export interface Attempt {
+export interface CurrentProblem {
   question: string;
-  userAnswer: string;
-  correctAnswer: number;
-  isCorrect: boolean;
-  duration: number;
+  answer: string;
 }
+
+const PROBLEMS_PER_ROUND = 10;
 
 export default function MathWhizClient() {
   const [gameState, setGameState] = useState<GameState>('home');
-  const [operation, setOperation] = useState<Operation | null>(null);
-  const [difficulty, setDifficulty] = useState(2);
-  const [score, setScore] = useState({ correct: 0, incorrect: 0 });
-  const [currentProblem, setCurrentProblem] = useState<{ question: string; answer: number; startTime: number } | null>(null);
+  const [problemType, setProblemType] = useState<ProblemType | null>(null);
+  const [difficulty, setDifficulty] = useState(1);
+  const [score, setScore] = useState(0);
+  const [currentProblem, setCurrentProblem] = useState<CurrentProblem | null>(null);
+  const [problemNumber, setProblemNumber] = useState(0);
   const [feedback, setFeedback] = useState<{ type: 'correct' | 'incorrect'; message: string } | null>(null);
-  const [attempts, setAttempts] = useState<Attempt[]>([]);
-  const [tips, setTips] = useState<string[]>([]);
-  const [isGeneratingTips, setIsGeneratingTips] = useState(false);
+  const [grade, setGrade] = useState('');
   const { toast } = useToast();
 
-  const handleStartGame = (op: Operation, diff: number) => {
-    setOperation(op);
-    setDifficulty(diff);
-    setScore({ correct: 0, incorrect: 0 });
-    setAttempts([]);
-    setTips([]);
-    setGameState('playing');
-    const problem = generateProblem(op, diff);
-    setCurrentProblem({ ...problem, startTime: Date.now() });
+  const getGrade = (finalScore: number) => {
+    if (finalScore >= 90) return 'A';
+    if (finalScore >= 80) return 'B';
+    if (finalScore >= 70) return 'C';
+    if (finalScore >= 60) return 'D';
+    return 'F';
   };
+
+  const fetchProblem = useCallback(async (type: ProblemType, diff: number) => {
+    setGameState('loading');
+    const res = await generateMathProblemAction({
+      problemType: type,
+      difficulty: diff,
+    });
+    if (res.success && res.data) {
+      setCurrentProblem(res.data);
+      setGameState('playing');
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Could not generate a new problem. Please try again.',
+      });
+      setGameState('home');
+    }
+  }, [toast]);
+
+
+  const handleStartGame = (type: ProblemType) => {
+    setProblemType(type);
+    setDifficulty(1);
+    setScore(0);
+    setProblemNumber(1);
+    fetchProblem(type, 1);
+  };
+
+  const handleNextRound = () => {
+    if (!problemType) return;
+    const newDifficulty = difficulty + 1;
+    setDifficulty(newDifficulty);
+    setScore(0);
+    setProblemNumber(1);
+    fetchProblem(problemType, newDifficulty);
+  }
 
   const handleEndGame = () => {
     setGameState('home');
     setCurrentProblem(null);
   };
-  
-  const handleViewDashboard = () => {
-    setGameState('dashboard');
-  };
 
   const handleAnswerSubmit = (userAnswerStr: string) => {
-    if (!currentProblem || !operation) return;
+    if (!currentProblem || !problemType) return;
 
-    const userAnswer = parseInt(userAnswerStr, 10);
-    const isCorrect = userAnswer === currentProblem.answer;
-    const duration = (Date.now() - currentProblem.startTime) / 1000;
+    const isCorrect = userAnswerStr.trim() === currentProblem.answer.trim();
 
     setFeedback({
       type: isCorrect ? 'correct' : 'incorrect',
       message: isCorrect ? 'Great job!' : `The correct answer was ${currentProblem.answer}`,
     });
 
-    setScore(prev => ({
-      ...prev,
-      correct: prev.correct + (isCorrect ? 1 : 0),
-      incorrect: prev.incorrect + (isCorrect ? 0 : 1),
-    }));
-
-    setAttempts(prev => [
-      ...prev,
-      {
-        question: currentProblem.question,
-        userAnswer: userAnswerStr,
-        correctAnswer: currentProblem.answer,
-        isCorrect,
-        duration,
-      },
-    ]);
+    const newScore = score + (isCorrect ? (100 / PROBLEMS_PER_ROUND) : 0);
 
     setTimeout(() => {
       setFeedback(null);
-      const newProblem = generateProblem(operation, difficulty);
-      setCurrentProblem({ ...newProblem, startTime: Date.now() });
+      if (problemNumber < PROBLEMS_PER_ROUND) {
+        setProblemNumber(prev => prev + 1);
+        setScore(newScore);
+        fetchProblem(problemType, difficulty);
+      } else {
+        setScore(newScore);
+        setGrade(getGrade(newScore));
+        setGameState('dashboard');
+      }
     }, 1500);
   };
 
-  const fetchTips = useCallback(async () => {
-    if (!operation || isGeneratingTips) return;
-    setIsGeneratingTips(true);
-    const res = await getPersonalizedTipsAction({
-      studentName: 'Student',
-      gradeLevel: difficulty,
-      operationType: operation,
-      correctAttempts: score.correct,
-      incorrectAttempts: score.incorrect,
-    });
-    if (res.success && res.data) {
-      setTips(res.data.tips);
-    } else {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Could not fetch personalized tips.',
-      });
-    }
-    setIsGeneratingTips(false);
-  }, [operation, difficulty, score.correct, score.incorrect, isGeneratingTips, toast]);
-
-  useEffect(() => {
-    const adjustDifficultyIfNeeded = async () => {
-      if (attempts.length > 0 && attempts.length % 5 === 0 && operation) {
-        const res = await adjustDifficultyAction({
-          userId: 'student1',
-          operation: operation,
-          correctAttempts: score.correct,
-          incorrectAttempts: score.incorrect,
-          currentDifficultyLevel: difficulty,
-        });
-
-        if (res.success && res.data && res.data.newDifficultyLevel !== difficulty) {
-          setDifficulty(res.data.newDifficultyLevel);
-          toast({
-            title: 'Difficulty Level Adjusted!',
-            description: `Your new difficulty level is ${res.data.newDifficultyLevel}. ${res.data.reason}`,
-          });
-        }
-      }
-    };
-    adjustDifficultyIfNeeded();
-  }, [attempts, operation, score, difficulty, toast]);
 
   const renderContent = () => {
     switch (gameState) {
+      case 'loading':
+        return (
+          <div className="flex flex-col items-center justify-center h-64">
+            <Loader className="h-12 w-12 animate-spin text-primary" />
+            <p className="mt-4 text-muted-foreground">Generating your next problem...</p>
+          </div>
+        );
       case 'playing':
         return (
           <ProblemScreen
             problem={currentProblem}
-            operation={operation}
-            difficulty={difficulty}
-            feedback={feedback}
-            score={score}
             onAnswerSubmit={handleAnswerSubmit}
-            onViewDashboard={handleViewDashboard}
             onEndGame={handleEndGame}
+            feedback={feedback}
+            problemNumber={problemNumber}
+            totalProblems={PROBLEMS_PER_ROUND}
+            difficulty={difficulty}
           />
         );
       case 'dashboard':
         return (
           <Dashboard
-            attempts={attempts}
             score={score}
-            tips={tips}
-            isLoadingTips={isGeneratingTips}
-            onFetchTips={fetchTips}
-            onBackToHome={() => setGameState('home')}
+            grade={grade}
+            onPlayAgain={handleNextRound}
+            difficulty={difficulty + 1}
           />
         );
       case 'home':
@@ -166,7 +144,7 @@ export default function MathWhizClient() {
 
   return (
     <div className="w-full max-w-2xl mx-auto text-center">
-        {!['playing'].includes(gameState) && (
+        {!['playing', 'loading'].includes(gameState) && (
             <>
                 <h1 className="text-5xl md:text-6xl font-bold font-headline text-foreground tracking-tight">Math Whiz</h1>
                 <p className="text-muted-foreground mt-2 mb-8 text-lg">Your fun-filled journey to becoming a math expert!</p>
