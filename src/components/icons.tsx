@@ -50,12 +50,12 @@ export const SoccerBallIcon = (props: SVGProps<SVGSVGElement>) => (
 
 export const SoccerGoalIcon = (props: SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" {...props}>
+        {/* Goal Frame */}
         <rect x="10" y="10" width="180" height="80" strokeWidth="4" stroke="hsl(var(--foreground))" fill="none" />
-        <line x1="10" y1="10" x2="190" y2="10" strokeWidth="4" stroke="hsl(var(--foreground))" />
-        <line x1="10" y1="90" x2="190" y2="90" strokeWidth="4" stroke="hsl(var(--foreground))" />
-        <line x1="10" y1="10" x2="10" y2="90" strokeWidth="4" stroke="hsl(var(--foreground))" />
-        <line x1="190" y1="10" x2="190" y2="90" strokeWidth="4" stroke="hsl(var(--foreground))" />
+        
+        {/* Net */}
         <g stroke="hsl(var(--border))" strokeWidth="1">
+            {/* Vertical Lines */}
             <line x1="30" y1="10" x2="30" y2="90" />
             <line x1="50" y1="10" x2="50" y2="90" />
             <line x1="70" y1="10" x2="70" y2="90" />
@@ -65,9 +65,14 @@ export const SoccerGoalIcon = (props: SVGProps<SVGSVGElement>) => (
             <line x1="150" y1="10" x2="150" y2="90" />
             <line x1="170" y1="10" x2="170" y2="90" />
 
+            {/* Horizontal Lines */}
             <line x1="10" y1="30" x2="190" y2="30" />
             <line x1="10" y1="50" x2="190" y2="50" />
             <line x1="10" y1="70" x2="190" y2="70" />
         </g>
+
+         {/* Posts */}
+        <line x1="10" y1="10" x2="10" y2="90" strokeWidth="4" stroke="hsl(var(--foreground))" />
+        <line x1="190" y1="10" x2="190" y2="90" strokeWidth="4" stroke="hsl(var(--foreground))" />
     </svg>
 );
