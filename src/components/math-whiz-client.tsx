@@ -7,6 +7,7 @@ import Dashboard from '@/components/dashboard';
 import { generateMathProblemAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Loader } from 'lucide-react';
+import { EASY_WORD_PROBLEMS } from '@/lib/easy-word-problems';
 
 export type GameState = 'home' | 'playing' | 'dashboard' | 'loading';
 export type ProblemType = 'number' | 'word';
@@ -73,6 +74,13 @@ export default function MathWhizClient() {
   const loadNextProblem = useCallback(async () => {
     if (!problemType) return;
     
+    if (difficulty === 1 && problemType === 'word' && problemNumber <= EASY_WORD_PROBLEMS.length) {
+      const problem = EASY_WORD_PROBLEMS[problemNumber - 1];
+      setCurrentProblem(problem);
+      if(gameState !== 'playing') setGameState('playing');
+      return;
+    }
+    
     const problem = await fetchProblem(problemType, difficulty, previousQuestions);
     
     if (problem) {
@@ -82,14 +90,14 @@ export default function MathWhizClient() {
       // If fetching fails, go back to home screen
       setGameState('home');
     }
-  }, [problemType, difficulty, previousQuestions, fetchProblem, gameState]);
+  }, [problemType, difficulty, previousQuestions, fetchProblem, gameState, problemNumber]);
   
   
   useEffect(() => {
     if (gameState === 'playing' && problemNumber > 0) {
       loadNextProblem();
     }
-  }, [problemNumber, gameState]);
+  }, [problemNumber, gameState, loadNextProblem]);
 
 
   const handleStartGame = (type: ProblemType) => {
@@ -122,6 +130,9 @@ export default function MathWhizClient() {
 
     const isCorrect = userAnswerStr.trim() === currentProblem.answer.trim();
     const newScore = score + (isCorrect ? (100 / PROBLEMS_PER_ROUND) : 0);
+    
+    const allPrevQuestions = [...previousQuestions, currentProblem.question];
+    setPreviousQuestions(allPrevQuestions);
     setScore(newScore);
 
     setFeedback({
@@ -131,7 +142,6 @@ export default function MathWhizClient() {
 
     setTimeout(() => {
       setFeedback(null);
-      setPreviousQuestions(prev => [...prev, currentProblem.question]);
       
       if (problemNumber < PROBLEMS_PER_ROUND) {
         setProblemNumber(prev => prev + 1);
