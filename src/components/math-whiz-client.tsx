@@ -1,13 +1,12 @@
 'use client';
 
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import HomeScreen from '@/components/home-screen';
 import ProblemScreen from '@/components/problem-screen';
 import Dashboard from '@/components/dashboard';
-import { generateMathProblemAction } from '@/app/actions';
+import { generateMathProblemSetAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Loader } from 'lucide-react';
-import { EASY_WORD_PROBLEMS } from '@/lib/easy-word-problems';
 
 export type GameState = 'home' | 'playing' | 'dashboard' | 'loading';
 export type ProblemType = 'number' | 'word';
@@ -25,13 +24,11 @@ export default function MathWhizClient() {
   const [difficulty, setDifficulty] = useState(1);
   const [score, setScore] = useState(0);
   const [currentProblem, setCurrentProblem] = useState<CurrentProblem | null>(null);
+  const [problemSet, setProblemSet] = useState<CurrentProblem[]>([]);
   const [problemNumber, setProblemNumber] = useState(0);
   const [feedback, setFeedback] = useState<{ type: 'correct' | 'incorrect'; message: string } | null>(null);
   const [grade, setGrade] = useState('');
-  const [previousQuestions, setPreviousQuestions] = useState<string[]>([]);
   const { toast } = useToast();
-  
-  const isFetchingRef = useRef(false);
 
   const getGrade = (finalScore: number) => {
     if (finalScore >= 90) return 'A';
@@ -41,72 +38,42 @@ export default function MathWhizClient() {
     return 'F';
   };
 
-  const fetchProblem = useCallback(async (type: ProblemType, diff: number, prevQuestions: string[]) => {
-    if (isFetchingRef.current) return null;
-    isFetchingRef.current = true;
-
-    if (problemNumber === 0) {
-        setGameState('loading');
-    }
-
-    const res = await generateMathProblemAction({
+  const fetchProblemSet = useCallback(async (type: ProblemType, diff: number) => {
+    setGameState('loading');
+    const res = await generateMathProblemSetAction({
       problemType: type,
       difficulty: diff,
-      previousQuestions: prevQuestions,
     });
     
-    isFetchingRef.current = false;
-
     if (res.success && res.data) {
-        return res.data;
+      setProblemSet(res.data.problems);
+      setCurrentProblem(res.data.problems[0]);
+      setProblemNumber(1);
+      setGameState('playing');
     } else {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Could not generate a new problem. Please try again.',
+        description: 'Could not generate a new problem set. Please try again.',
       });
       setGameState('home');
-      return null;
     }
-  }, [toast, problemNumber]);
-
-
-  const loadNextProblem = useCallback(async () => {
-    if (!problemType) return;
-    
-    if (difficulty === 1 && problemType === 'word' && problemNumber <= EASY_WORD_PROBLEMS.length) {
-      const problem = EASY_WORD_PROBLEMS[problemNumber - 1];
-      setCurrentProblem(problem);
-      if(gameState !== 'playing') setGameState('playing');
-      return;
-    }
-    
-    const problem = await fetchProblem(problemType, difficulty, previousQuestions);
-    
-    if (problem) {
-      setCurrentProblem(problem);
-      if(gameState !== 'playing') setGameState('playing');
-    } else if (gameState !== 'home') {
-      // If fetching fails, go back to home screen
-      setGameState('home');
-    }
-  }, [problemType, difficulty, previousQuestions, fetchProblem, gameState, problemNumber]);
-  
+  }, [toast]);
   
   useEffect(() => {
-    if (gameState === 'playing' && problemNumber > 0) {
-      loadNextProblem();
+    if (gameState === 'playing' && problemNumber === 0 && problemType) {
+        fetchProblemSet(problemType, difficulty);
     }
-  }, [problemNumber, gameState, loadNextProblem]);
+  }, [gameState, problemNumber, problemType, difficulty, fetchProblemSet]);
 
 
   const handleStartGame = (type: ProblemType) => {
     setProblemType(type);
     setDifficulty(1);
     setScore(0);
-    setPreviousQuestions([]);
+    setProblemSet([]);
     setGameState('playing');
-    setProblemNumber(1);
+    setProblemNumber(0);
   };
 
   const handleNextRound = () => {
@@ -114,8 +81,8 @@ export default function MathWhizClient() {
     const newDifficulty = difficulty + 1;
     setDifficulty(newDifficulty);
     setScore(0);
-    setPreviousQuestions([]);
-    setProblemNumber(1);
+    setProblemSet([]);
+    setProblemNumber(0);
     setGameState('playing');
   }
 
@@ -123,6 +90,7 @@ export default function MathWhizClient() {
     setGameState('home');
     setCurrentProblem(null);
     setProblemNumber(0);
+    setProblemSet([]);
   };
 
   const handleAnswerSubmit = (userAnswerStr: string) => {
@@ -131,8 +99,6 @@ export default function MathWhizClient() {
     const isCorrect = userAnswerStr.trim() === currentProblem.answer.trim();
     const newScore = score + (isCorrect ? (100 / PROBLEMS_PER_ROUND) : 0);
     
-    const allPrevQuestions = [...previousQuestions, currentProblem.question];
-    setPreviousQuestions(allPrevQuestions);
     setScore(newScore);
 
     setFeedback({
@@ -143,8 +109,10 @@ export default function MathWhizClient() {
     setTimeout(() => {
       setFeedback(null);
       
-      if (problemNumber < PROBLEMS_PER_ROUND) {
-        setProblemNumber(prev => prev + 1);
+      const nextProblemNumber = problemNumber + 1;
+      if (nextProblemNumber <= PROBLEMS_PER_ROUND) {
+        setProblemNumber(nextProblemNumber);
+        setCurrentProblem(problemSet[nextProblemNumber - 1]);
       } else {
         setGrade(getGrade(newScore));
         setGameState('dashboard');
@@ -159,15 +127,15 @@ export default function MathWhizClient() {
         return (
           <div className="flex flex-col items-center justify-center h-64">
             <Loader className="h-12 w-12 animate-spin text-primary" />
-            <p className="mt-4 text-muted-foreground">Generating your first problem...</p>
+            <p className="mt-4 text-muted-foreground">Generating your math problems...</p>
           </div>
         );
       case 'playing':
-         if (!currentProblem && problemNumber > 0) {
+         if (!currentProblem) {
             return (
                 <div className="flex flex-col items-center justify-center h-64">
                     <Loader className="h-12 w-12 animate-spin text-primary" />
-                    <p className="mt-4 text-muted-foreground">Generating problem...</p>
+                    <p className="mt-4 text-muted-foreground">Loading problems...</p>
                 </div>
             );
         }
