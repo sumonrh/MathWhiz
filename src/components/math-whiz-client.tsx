@@ -119,11 +119,11 @@ export default function MathWhizClient() {
     const newScore = score + (isCorrect ? (100 / PROBLEMS_PER_ROUND) : 0);
     setScore(newScore);
     
-    const updatedPrevQuestions = [...previousQuestions, currentProblem.question];
+    const allPrevQuestions = [...previousQuestions, currentProblem.question];
 
     // Pre-fetch the next problem
     if (problemNumber < PROBLEMS_PER_ROUND) {
-      fetchProblem(problemType, difficulty, updatedPrevQuestions).then(problem => {
+      fetchProblem(problemType, difficulty, allPrevQuestions).then(problem => {
           nextProblemRef.current = problem;
       });
     }
@@ -142,7 +142,7 @@ export default function MathWhizClient() {
         } else {
             // Fallback in case pre-fetching is slow
             if (problemType) {
-              fetchProblem(problemType, difficulty, updatedPrevQuestions).then(problem => {
+              fetchProblem(problemType, difficulty, allPrevQuestions).then(problem => {
                 if(problem) {
                   setCurrentProblem(problem);
                   setPreviousQuestions(prev => [...prev, problem.question]);
