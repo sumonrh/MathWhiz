@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { X, Check, LogOut } from 'lucide-react';
+import { SoccerBallIcon, SoccerGoalIcon } from './icons';
 
 interface ProblemScreenProps {
   problem: { question: string; answer: string } | null;
@@ -45,6 +46,10 @@ export default function ProblemScreen({
 
   const progress = (problemNumber / totalProblems) * 100;
 
+  const feedbackAnimationClass = feedback ? 
+    (feedback.type === 'correct' ? 'animate-goal' : 'animate-miss') : 
+    '';
+
   return (
     <Card className="w-full text-center shadow-lg border-2 border-primary/20 animate-in fade-in-50">
       <CardHeader className="relative">
@@ -74,16 +79,21 @@ export default function ProblemScreen({
             Check Answer
           </Button>
         </form>
-        <div className="h-10 mt-6 flex items-center justify-center">
+        <div className="h-40 mt-6 flex items-center justify-center relative">
           {feedback && (
-            <div
-              className={`flex items-center gap-2 text-2xl font-bold animate-in fade-in zoom-in-50 ${
-                feedback.type === 'correct' ? 'text-green-600' : 'text-red-600'
-              }`}
-            >
-              {feedback.type === 'correct' ? <Check className="h-8 w-8" /> : <X className="h-8 w-8" />}
-              {feedback.message}
-            </div>
+              <>
+                <SoccerGoalIcon className="w-48 h-24 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+                <SoccerBallIcon className={`w-8 h-8 absolute bottom-0 ${feedbackAnimationClass}`} />
+                <div
+                    className={`flex items-center gap-2 text-2xl font-bold animate-in fade-in zoom-in-50 absolute bottom-0 ${
+                        feedback.type === 'correct' ? 'text-green-600' : 'text-red-600'
+                    }`}
+                    style={{ animationDelay: '1000ms' }}
+                >
+                    {feedback.type === 'correct' ? <Check className="h-8 w-8" /> : <X className="h-8 w-8" />}
+                    {feedback.message}
+                </div>
+              </>
           )}
         </div>
       </CardContent>
