@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
-import { X, Check, Home } from 'lucide-react';
+import { X, Check } from 'lucide-react';
 import { SoccerBallIcon, SoccerGoalIcon } from './icons';
 
 interface ProblemScreenProps {
@@ -57,15 +57,17 @@ export default function ProblemScreen({
             <span className="text-sm font-semibold capitalize text-muted-foreground">Problem {problemNumber} of {totalProblems}</span>
             <span className="text-sm font-semibold text-muted-foreground">Difficulty Level: {difficulty}</span>
         </div>
-        <div className="flex justify-center my-2">
-            <Button variant="ghost" size="icon" onClick={onEndGame} aria-label="Home"><Home className="h-5 w-5"/></Button>
+        <div className="flex justify-start my-2">
+            <Button variant="link" onClick={onEndGame} className="text-muted-foreground h-auto p-0">
+                Back to Home
+            </Button>
         </div>
-        <CardTitle className="font-headline text-xl md:text-2xl my-4 h-40 flex items-center justify-center p-4 overflow-y-auto">
+        <CardTitle className="font-headline text-xl md:text-2xl mt-2 mb-4 h-40 flex items-center justify-center p-4 overflow-y-auto">
             {problem?.question}
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-4 items-center justify-center mt-4">
+        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-4 items-center justify-center mt-8">
           <Input
             ref={inputRef}
             type="text"
