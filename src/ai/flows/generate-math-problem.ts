@@ -53,16 +53,16 @@ const generateMathProblemPrompt = ai.definePrompt({
   input: {schema: GenerateMathProblemInputSchema},
   output: {schema: GenerateMathProblemOutputSchema},
   tools: [calculatorTool],
-  prompt: `You are an AI that generates math problems for a student.
+  prompt: `You are an AI that generates math problems for a student in 4th or 5th grade.
 Generate a {{problemType}} problem with a difficulty of {{difficulty}} out of 10.
-The problem should be solvable with a single numerical answer.
+The problem should be solvable with a single numerical answer appropriate for this grade level.
 
-The difficulty should scale as follows:
-- 1-2: Basic arithmetic (addition, subtraction, single-digit multiplication).
-- 3-4: Multi-digit multiplication, division, simple fractions, and decimals.
-- 5-6: Multi-step problems involving order of operations (PEMDAS), percentages, and ratios.
-- 7-8: Basic algebra including solving for variables (e.g., 'solve for x'), exponents, and square roots.
-- 9-10: Complex algebra problems, systems of equations, geometry problems involving area and perimeter, or word problems requiring significant logical deduction and multiple steps.
+The difficulty should scale as follows for a 4th or 5th grader:
+- 1-2: Basic arithmetic (two-digit addition/subtraction, single-digit multiplication).
+- 3-4: Multi-digit multiplication (2-digit by 2-digit), basic division with remainders, and introduction to simple fractions.
+- 5-6: Multi-step problems using all four operations (PEMDAS), comparing fractions, and basic decimal operations (addition/subtraction).
+- 7-8: Advanced fraction operations (addition/subtraction with unlike denominators, multiplication of fractions), and decimal multiplication/division.
+- 9-10: Complex, multi-step word problems that combine fractions, decimals, and order of operations. May include simple geometry concepts like area and perimeter of rectangles.
 
 Do not generate a problem that is the same as any of the following:
 {{#if previousQuestions}}
