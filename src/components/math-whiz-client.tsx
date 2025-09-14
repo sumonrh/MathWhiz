@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import HomeScreen from '@/components/home-screen';
 import ProblemScreen from '@/components/problem-screen';
 import Dashboard from '@/components/dashboard';
-import { generateMathProblemSetAction } from '@/app/actions';
+import { generateMathProblemAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Loader } from 'lucide-react';
 
@@ -24,11 +24,14 @@ export default function MathWhizClient() {
   const [difficulty, setDifficulty] = useState(1);
   const [score, setScore] = useState(0);
   const [currentProblem, setCurrentProblem] = useState<CurrentProblem | null>(null);
-  const [problemSet, setProblemSet] = useState<CurrentProblem[]>([]);
   const [problemNumber, setProblemNumber] = useState(0);
+  const [previousQuestions, setPreviousQuestions] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<{ type: 'correct' | 'incorrect'; message: string } | null>(null);
   const [grade, setGrade] = useState('');
   const { toast } = useToast();
+
+  const nextProblemRef = useRef<CurrentProblem | null>(null);
+  const isFetchingNext = useRef(false);
 
   const getGrade = (finalScore: number) => {
     if (finalScore >= 90) return 'A';
@@ -38,42 +41,67 @@ export default function MathWhizClient() {
     return 'F';
   };
 
-  const fetchProblemSet = useCallback(async (type: ProblemType, diff: number) => {
-    setGameState('loading');
-    const res = await generateMathProblemSetAction({
+  const fetchProblem = useCallback(async (type: ProblemType, diff: number, prevQuestions: string[]) => {
+    const res = await generateMathProblemAction({
       problemType: type,
       difficulty: diff,
+      previousQuestions: prevQuestions,
     });
     
     if (res.success && res.data) {
-      setProblemSet(res.data.problems);
-      setCurrentProblem(res.data.problems[0]);
-      setProblemNumber(1);
-      setGameState('playing');
+      return res.data;
     } else {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Could not generate a new problem set. Please try again.',
+        description: 'Could not generate a new problem. Please try again.',
       });
       setGameState('home');
+      return null;
     }
   }, [toast]);
   
+  const startInitialProblemFetch = useCallback(async (type: ProblemType, diff: number) => {
+    setGameState('loading');
+    const problem = await fetchProblem(type, diff, []);
+    if (problem) {
+      setCurrentProblem(problem);
+      setPreviousQuestions([problem.question]);
+      setProblemNumber(1);
+      setGameState('playing');
+    }
+  }, [fetchProblem]);
+
   useEffect(() => {
     if (gameState === 'playing' && problemNumber === 0 && problemType) {
-        fetchProblemSet(problemType, difficulty);
+        startInitialProblemFetch(problemType, difficulty);
     }
-  }, [gameState, problemNumber, problemType, difficulty, fetchProblemSet]);
+  }, [gameState, problemNumber, problemType, difficulty, startInitialProblemFetch]);
+  
+  // Pre-fetch the next problem
+  useEffect(() => {
+    if (gameState === 'playing' && problemType && problemNumber > 0 && problemNumber < PROBLEMS_PER_ROUND && !isFetchingNext.current && !nextProblemRef.current) {
+      isFetchingNext.current = true;
+      fetchProblem(problemType, difficulty, previousQuestions).then((problem) => {
+        if (problem) {
+          nextProblemRef.current = problem;
+        }
+        isFetchingNext.current = false;
+      });
+    }
+  }, [gameState, problemType, difficulty, previousQuestions, problemNumber, fetchProblem]);
 
 
   const handleStartGame = (type: ProblemType) => {
     setProblemType(type);
     setDifficulty(1);
     setScore(0);
-    setProblemSet([]);
-    setGameState('playing');
     setProblemNumber(0);
+    setPreviousQuestions([]);
+    setCurrentProblem(null);
+    nextProblemRef.current = null;
+    isFetchingNext.current = false;
+    setGameState('playing');
   };
 
   const handleNextRound = () => {
@@ -81,8 +109,11 @@ export default function MathWhizClient() {
     const newDifficulty = difficulty + 1;
     setDifficulty(newDifficulty);
     setScore(0);
-    setProblemSet([]);
     setProblemNumber(0);
+    setPreviousQuestions([]);
+    setCurrentProblem(null);
+    nextProblemRef.current = null;
+    isFetchingNext.current = false;
     setGameState('playing');
   }
 
@@ -90,7 +121,7 @@ export default function MathWhizClient() {
     setGameState('home');
     setCurrentProblem(null);
     setProblemNumber(0);
-    setProblemSet([]);
+    setPreviousQuestions([]);
   };
 
   const handleAnswerSubmit = (userAnswerStr: string) => {
@@ -111,8 +142,25 @@ export default function MathWhizClient() {
       
       const nextProblemNumber = problemNumber + 1;
       if (nextProblemNumber <= PROBLEMS_PER_ROUND) {
-        setProblemNumber(nextProblemNumber);
-        setCurrentProblem(problemSet[nextProblemNumber - 1]);
+        const showNextProblem = (problem: CurrentProblem) => {
+          setCurrentProblem(problem);
+          setProblemNumber(nextProblemNumber);
+          setPreviousQuestions(prev => [...prev, problem.question]);
+          nextProblemRef.current = null; // Clear the ref
+        }
+
+        if (nextProblemRef.current) {
+          showNextProblem(nextProblemRef.current);
+        } else {
+          // Fallback in case pre-fetching is slow or failed
+          isFetchingNext.current = true;
+          fetchProblem(problemType, difficulty, previousQuestions).then((problem) => {
+            if (problem) {
+              showNextProblem(problem);
+            }
+            isFetchingNext.current = false;
+          });
+        }
       } else {
         setGrade(getGrade(newScore));
         setGameState('dashboard');
@@ -127,7 +175,7 @@ export default function MathWhizClient() {
         return (
           <div className="flex flex-col items-center justify-center h-64">
             <Loader className="h-12 w-12 animate-spin text-primary" />
-            <p className="mt-4 text-muted-foreground">Generating your math problems...</p>
+            <p className="mt-4 text-muted-foreground">Generating your first math problem...</p>
           </div>
         );
       case 'playing':
@@ -135,7 +183,7 @@ export default function MathWhizClient() {
             return (
                 <div className="flex flex-col items-center justify-center h-64">
                     <Loader className="h-12 w-12 animate-spin text-primary" />
-                    <p className="mt-4 text-muted-foreground">Loading problems...</p>
+                    <p className="mt-4 text-muted-foreground">Loading problem...</p>
                 </div>
             );
         }
