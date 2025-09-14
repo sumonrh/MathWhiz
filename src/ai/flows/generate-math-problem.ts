@@ -58,9 +58,9 @@ Generate a math problem with a difficulty of {{difficulty}} out of 10.
 The problem must have a single numerical answer.
 
 {{#if (eq problemType "number")}}
-Generate a number problem. This means the question should be a direct mathematical expression (e.g., "5 * (3 + 2)"). Do not generate a word problem.
+You must generate a number problem. This means the question must be a direct mathematical expression (e.g., "5 * (3 + 2)"). Do not generate a word problem. The question should only contain numbers and mathematical operators.
 {{else}}
-Generate a word problem. This means the question should be a story or scenario that requires a mathematical solution.
+You must generate a word problem. This means the question must be a story or scenario that requires a mathematical solution.
 {{/if}}
 
 The difficulty should scale for a student as follows:
