@@ -36,23 +36,22 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
 
     const setupCanvas = () => {
         if (!canvas) return;
-        // Set canvas dimensions
-        const dpr = window.devicePixelRatio || 1;
-        const rect = canvas.getBoundingClientRect();
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
-        ctx.scale(dpr, dpr);
+        const parent = canvas.parentElement;
+        if (!parent) return;
 
-        // Fill the canvas with a solid color
+        // Set canvas dimensions to match its container
+        canvas.width = parent.clientWidth;
+        canvas.height = parent.clientHeight;
+        
         ctx.fillStyle = '#cccccc';
-        ctx.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
         ctx.font = '24px "PT Sans"';
         ctx.fillStyle = '#555555';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('Scratch Here!', canvas.clientWidth / 2, canvas.clientHeight / 2);
+        ctx.fillText('Scratch Here!', canvas.width / 2, canvas.height / 2);
 
-        // Set the composite operation for scratching
         ctx.globalCompositeOperation = 'destination-out';
     };
 
@@ -81,23 +80,21 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
         const pixels = imageData.data;
         let transparentPixels = 0;
 
-        for (let i = 0; i < pixels.length; i += 4) {
-            if (pixels[i + 3] === 0) {
+        for (let i = 3; i < pixels.length; i += 4) {
+            if (pixels[i] === 0) {
                 transparentPixels++;
             }
         }
 
-        const totalPixels = (canvas.width * canvas.height) / (window.devicePixelRatio**2);
+        const totalPixels = canvas.width * canvas.height;
         const percentage = (transparentPixels / totalPixels) * 100;
         
         if (percentage > SCRATCH_THRESHOLD) {
             if (isMounted && !isScratchedEnough) {
               setIsScratchedEnough(true);
-              // Clear the entire canvas to reveal the background
               if (canvas) {
                 const revealCtx = canvas.getContext('2d');
                 if (revealCtx) {
-                  // Reset composite operation to clear properly
                   revealCtx.globalCompositeOperation = 'source-over';
                   revealCtx.clearRect(0, 0, canvas.width, canvas.height);
                 }
@@ -127,7 +124,6 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
     const handleEnd = (e: MouseEvent | TouchEvent) => {
         e.preventDefault();
         isDrawing.current = false;
-        // Check on a timeout to allow the last scratch to render
         setTimeout(checkScratchAmount, 100);
     };
 
