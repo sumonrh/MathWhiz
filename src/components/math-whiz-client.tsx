@@ -14,6 +14,7 @@ import ScratchGame from '@/components/scratch-game';
 import MemoryGame from './memory-game';
 import TicTacToe from './tic-tac-toe';
 import HangmanGame from './hangman-game';
+import { ChallengeDialog } from './challenge-dialog';
 
 export type GameState = 'home' | 'playing' | 'dashboard' | 'loading' | 'game-selection' | 'soccer-game' | 'scratch-game' | 'memory-game' | 'tic-tac-toe' | 'hangman-game';
 export type ProblemType = 'number' | 'word';
@@ -38,6 +39,9 @@ export default function MathWhizClient() {
   const [grade, setGrade] = useState('');
   const [showPracticeDialog, setShowPracticeDialog] = useState(false);
   const [isSecondAttempt, setIsSecondAttempt] = useState(false);
+  const [showChallengeDialog, setShowChallengeDialog] = useState(false);
+  const [challengeProblem, setChallengeProblem] = useState<CurrentProblem | null>(null);
+  const [isChallengeLoading, setIsChallengeLoading] = useState(false);
   const { toast } = useToast();
 
   const nextProblemRef = useRef<CurrentProblem | null>(null);
@@ -108,10 +112,6 @@ export default function MathWhizClient() {
 
   const handlePlayAgain = () => {
     setGameState('home');
-  }
-
-  const handleStartBonusRound = () => {
-    setGameState('game-selection');
   }
   
   const handleGameSelect = (game: GameType) => {
@@ -203,8 +203,29 @@ export default function MathWhizClient() {
   };
 
   const handleGoToArcade = () => {
-    setGameState('game-selection');
+    setIsChallengeLoading(true);
+    setShowChallengeDialog(true);
+    fetchProblem('word', 10, []).then((problem) => {
+      if (problem) {
+        setChallengeProblem(problem);
+      } else {
+        setShowChallengeDialog(false);
+      }
+      setIsChallengeLoading(false);
+    });
   }
+
+  const handleChallengeSubmit = (answer: string) => {
+    if (!challengeProblem) return;
+    const isCorrect = answer.trim() === challengeProblem.answer.trim();
+    if (isCorrect) {
+      toast({ title: 'Correct!', description: 'Welcome to the Game Arcade!' });
+      setShowChallengeDialog(false);
+      setGameState('game-selection');
+    } else {
+      toast({ variant: 'destructive', title: 'Incorrect', description: 'That\'s not the right answer. Try again!' });
+    }
+  };
 
   const handleClosePractice = () => {
     setShowPracticeDialog(false);
@@ -293,6 +314,14 @@ export default function MathWhizClient() {
             </>
         )}
       {renderContent()}
+
+      <ChallengeDialog
+        isOpen={showChallengeDialog}
+        onClose={() => setShowChallengeDialog(false)}
+        problem={challengeProblem}
+        onAnswerSubmit={handleChallengeSubmit}
+        isLoading={isChallengeLoading}
+      />
     </div>
   );
 }
