@@ -3,19 +3,28 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Rabbit, Trophy } from 'lucide-react';
+import { Trophy, Rabbit, Cat, Dog, Bird, Fish, Turtle, Squirrel } from 'lucide-react';
 
 interface ScratchGameProps {
   onGameEnd: () => void;
 }
 
+const badgeIcons = [Rabbit, Cat, Dog, Bird, Fish, Turtle, Squirrel];
+
 const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isScratchedEnough, setIsScratchedEnough] = useState(false);
   const isDrawing = useRef(false);
+  const [BadgeIcon, setBadgeIcon] = useState<React.ElementType | null>(null);
 
   const SCRATCH_RADIUS = 30;
   const SCRATCH_THRESHOLD = 70; // Percentage of canvas to be cleared
+
+  useEffect(() => {
+    // Select a random badge icon when the component mounts
+    const randomIndex = Math.floor(Math.random() * badgeIcons.length);
+    setBadgeIcon(() => badgeIcons[randomIndex]);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -85,7 +94,14 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
             if (isMounted && !isScratchedEnough) {
               setIsScratchedEnough(true);
               // Clear the entire canvas to reveal the background
-              ctx.clearRect(0, 0, canvas.width, canvas.height);
+              if (canvas) {
+                const revealCtx = canvas.getContext('2d');
+                if (revealCtx) {
+                  // Reset composite operation to clear properly
+                  revealCtx.globalCompositeOperation = 'source-over';
+                  revealCtx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+              }
             }
         }
     };
@@ -160,7 +176,7 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
                 <Trophy className="w-20 h-20 text-yellow-600 drop-shadow-lg" />
                 <p className="text-2xl font-bold mt-2">You're a Winner!</p>
                 <div className='flex items-center gap-2 mt-4 bg-black/20 p-2 rounded-lg'>
-                  <Rabbit className="w-8 h-8 text-orange-200" />
+                  {BadgeIcon && <BadgeIcon className="w-8 h-8 text-orange-200" />}
                   <p className='font-semibold'>Math Badge Unlocked!</p>
                 </div>
             </div>
