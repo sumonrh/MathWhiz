@@ -12,6 +12,9 @@ const DrawingCanvas = forwardRef((props, ref) => {
     clear: () => {
       canvasRef.current?.clear();
     },
+    getDataURL: () => {
+      return canvasRef.current?.getDataURL();
+    }
   }));
 
   return (

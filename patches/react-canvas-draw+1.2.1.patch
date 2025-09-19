@@ -1,13 +1,81 @@
+diff --git a/node_modules/react-canvas-draw/lib/index.js b/node_modules/react-canvas-draw/lib/index.js
+index 92b0a1f..4b58474 100644
+--- a/node_modules/react-canvas-draw/lib/index.js
++++ b/node_modules/react-canvas-draw/lib/index.js
+@@ -529,7 +529,7 @@ function CanvasDraw(props) {
+         "The width and height of the canvas must be set as props. E.g. <CanvasDraw canvasWidth={300} canvasHeight={400} />"
+       );
+     }
+-
++    
+     function drawImage() {
+       if (!props.imgSrc) return;
+ 
+@@ -539,9 +539,9 @@ function CanvasDraw(props) {
+       // image.setAttribute('crossOrigin', 'anonymous');
+ 
+       image.onload = () => {
+-        ctx.current.drawImage(image, 0, 0, props.canvasWidth, props.canvasHeight);
++        ctx.drawImage(image, 0, 0, props.canvasWidth, props.canvasHeight);
+       };
+-      image.src = props.imgSrc;
++      image.src = props.imgSrc; 
+     }
+ 
+     function undo() {
+diff --git a/node_modules/react-canvas-draw/lib/index.modern.js b/node_modules/react-canvas-draw/lib/index.modern.js
+index a619225..d757512 100644
+--- a/node_modules/react-canvas-draw/lib/index.modern.js
++++ b/node_modules/react-canvas-draw/lib/index.modern.js
+@@ -482,10 +482,10 @@ function CanvasDraw(props) {
+     };
+ 
+     drawImage();
+-    lines.current = saveData ? saveData.lines : [];
+-    var points = useMemo(function () {
++    var points = React.useMemo(function () {
+       return lines.current.reduce(function (acc, line) {
+-        return acc.concat(line.points);
++        var points = line.points,
++            brushColor = line.brushColor,
++            brushRadius = line.brushRadius;
++        return acc.concat({
++          points: points,
++          brushColor: brushColor,
++          brushRadius: brushRadius
++        });
+       }, []);
+     }, [lines.current]);
+     useEffect(function () {
+@@ -509,9 +509,9 @@ function CanvasDraw(props) {
+       var image = new Image();
+ 
+       image.onload = function () {
+-        ctx.current.drawImage(image, 0, 0, canvasWidth, canvasHeight);
++        ctx.drawImage(image, 0, 0, canvasWidth, canvasHeight);
+       };
+-      image.src = imgSrc;
++      image.src = imgSrc; 
+     }
+ 
+     function undo() {
 diff --git a/node_modules/react-canvas-draw/package.json b/node_modules/react-canvas-draw/package.json
-index 5121b83..243306d 100644
+index 5152737..812a611 100644
 --- a/node_modules/react-canvas-draw/package.json
 +++ b/node_modules/react-canvas-draw/package.json
-@@ -62,6 +62,6 @@
+@@ -66,13 +66,13 @@
+     "react-dom": ">=16.x"
    },
    "peerDependencies": {
--    "react": "16.x || 17.x",
--    "react-dom": "16.x || 17.x"
-+    "react": "16.x || 17.x || 18.x",
-+    "react-dom": "16.x || 17.x || 18.x"
-   }
- }
+-    "react": "16.x || 17.x"
++    "react": "16.x || 17.x || 18.x"
+   },
+   "devDependencies": {
+     "microbundle-crl": "^0.13.10",
+     "react": "^16.13.1",
+     "react-dom": "^16.13.1",
+-    "react-scripts": "^3.4.1"
++    "react-scripts": "5.0.1"
+   },
+   "files": [
+     "dist"
