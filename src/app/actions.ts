@@ -1,12 +1,17 @@
 'use server';
 
 import { generateMathProblem as generateWordProblem, type GenerateMathProblemOutput } from '@/ai/flows/generate-math-problem';
+import { generateHangmanWord, type GenerateHangmanWordOutput } from '@/ai/flows/generate-hangman-word';
 import { evaluate } from 'mathjs';
 
 export interface GenerateMathProblemActionInput {
   problemType: 'number' | 'word';
   difficulty: number;
   previousQuestions: string[];
+}
+
+export interface GenerateHangmanWordActionInput {
+  difficulty: number;
 }
 
 function generateNumberProblem(difficulty: number, previousQuestions: string[]): GenerateMathProblemOutput {
@@ -102,4 +107,22 @@ export async function generateMathProblemAction(input: GenerateMathProblemAction
       } 
     };
   }
+}
+
+export async function generateHangmanWordAction(input: GenerateHangmanWordActionInput): Promise<{ success: boolean; data: GenerateHangmanWordOutput }> {
+    try {
+        const result = await generateHangmanWord({
+            difficulty: input.difficulty,
+        });
+        return { success: true, data: result };
+    } catch (error) {
+        console.error('Error in generateHangmanWordAction, returning fallback:', error);
+        return {
+            success: true,
+            data: {
+                word: 'banana',
+                hint: 'A yellow fruit',
+            }
+        };
+    }
 }
