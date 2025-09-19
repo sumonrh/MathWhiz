@@ -9,7 +9,7 @@ interface DashboardProps {
   score: number;
   grade: string;
   onPlayAgain: () => void;
-  onStartBonusGame: () => void;
+  onStartBonusRound: () => void;
   difficulty: number;
 }
 
@@ -17,7 +17,7 @@ export default function Dashboard({
   score,
   grade,
   onPlayAgain,
-  onStartBonusGame,
+  onStartBonusRound,
   difficulty
 }: DashboardProps) {
 
@@ -43,9 +43,9 @@ export default function Dashboard({
                 </div>
             </CardContent>
              <CardFooter className="flex-col gap-2">
-                <Button onClick={onStartBonusGame} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" size="lg">
+                <Button onClick={onStartBonusRound} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" size="lg">
                     <Sparkles className="mr-2 h-5 w-5 animate-pulse" />
-                    Play Bonus Game!
+                    Choose Your Bonus Game!
                 </Button>
                 <Button onClick={onPlayAgain} className="w-full" size="lg" variant="outline">
                     Play Again

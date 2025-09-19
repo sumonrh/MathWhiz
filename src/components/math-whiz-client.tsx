@@ -9,9 +9,12 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { PracticeDialog } from '@/components/practice-dialog';
 import BonusGame from '@/components/bonus-game';
+import GameSelection from '@/components/game-selection';
+import ScratchGame from '@/components/scratch-game';
 
-export type GameState = 'home' | 'playing' | 'dashboard' | 'loading' | 'bonus';
+export type GameState = 'home' | 'playing' | 'dashboard' | 'loading' | 'game-selection' | 'soccer-game' | 'scratch-game';
 export type ProblemType = 'number' | 'word';
+export type GameType = 'soccer' | 'scratch';
 
 export interface CurrentProblem {
   question: string;
@@ -104,8 +107,16 @@ export default function MathWhizClient() {
     setGameState('home');
   }
 
-  const handleStartBonusGame = () => {
-    setGameState('bonus');
+  const handleStartBonusRound = () => {
+    setGameState('game-selection');
+  }
+  
+  const handleGameSelect = (game: GameType) => {
+    if (game === 'soccer') {
+      setGameState('soccer-game');
+    } else if (game === 'scratch') {
+      setGameState('scratch-game');
+    }
   }
 
   const handleEndGame = () => {
@@ -238,12 +249,16 @@ export default function MathWhizClient() {
             score={score}
             grade={grade}
             onPlayAgain={handlePlayAgain}
-            onStartBonusGame={handleStartBonusGame}
+            onStartBonusRound={handleStartBonusRound}
             difficulty={difficulty}
           />
         );
-      case 'bonus':
+      case 'game-selection':
+        return <GameSelection onGameSelect={handleGameSelect} onBack={handlePlayAgain} />;
+      case 'soccer-game':
         return <BonusGame onGameEnd={handlePlayAgain} />;
+      case 'scratch-game':
+        return <ScratchGame onGameEnd={handlePlayAgain} />;
       case 'home':
       default:
         return <HomeScreen onStartGame={handleStartGame} />;
@@ -252,7 +267,7 @@ export default function MathWhizClient() {
 
   return (
     <div className="w-full max-w-2xl mx-auto text-center">
-        {!['playing', 'loading', 'bonus'].includes(gameState) && (
+        {!['playing', 'loading', 'soccer-game', 'scratch-game', 'game-selection'].includes(gameState) && (
             <>
                 <h1 className="text-5xl md:text-6xl font-bold font-headline text-foreground tracking-tight">Math Whiz</h1>
                 <p className="text-muted-foreground mt-2 mb-8 text-lg">Your fun-filled journey to becoming a math expert!</p>
