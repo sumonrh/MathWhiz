@@ -62,12 +62,12 @@ export default function ProblemScreen({
                 Back to Home
             </Button>
         </div>
-        <CardTitle className="font-headline text-xl md:text-2xl mt-2 mb-4 h-40 flex items-center justify-center p-4 overflow-y-auto">
+        <CardTitle className="font-headline text-xl mt-2 mb-4 h-48 flex items-center justify-center p-4 overflow-y-auto">
             {problem?.question}
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-4 items-center justify-center mt-8">
+        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-4 items-center justify-center mt-2">
           <Input
             ref={inputRef}
             type="text"
