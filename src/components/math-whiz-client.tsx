@@ -15,8 +15,9 @@ import MemoryGame from './memory-game';
 import TicTacToe from './tic-tac-toe';
 import HangmanGame from './hangman-game';
 import { ChallengeDialog } from './challenge-dialog';
+import TimeUpScreen from './time-up-screen';
 
-export type GameState = 'home' | 'playing' | 'dashboard' | 'loading' | 'game-selection' | 'soccer-game' | 'scratch-game' | 'memory-game' | 'tic-tac-toe' | 'hangman-game';
+export type GameState = 'home' | 'playing' | 'dashboard' | 'loading' | 'game-selection' | 'soccer-game' | 'scratch-game' | 'memory-game' | 'tic-tac-toe' | 'hangman-game' | 'time-up';
 export type ProblemType = 'number' | 'word';
 export type GameType = 'soccer' | 'scratch' | 'memory' | 'tictactoe' | 'hangman';
 
@@ -44,8 +45,39 @@ export default function MathWhizClient() {
   const [isChallengeLoading, setIsChallengeLoading] = useState(false);
   const { toast } = useToast();
 
+  const [sessionTimeLimit, setSessionTimeLimit] = useState(0); // in minutes
+  const [sessionTimeLeft, setSessionTimeLeft] = useState(0); // in seconds
+  const sessionTimerRef = useRef<NodeJS.Timeout>();
+
   const nextProblemRef = useRef<CurrentProblem | null>(null);
   const isFetchingNext = useRef(false);
+
+  useEffect(() => {
+    if (sessionTimeLimit > 0 && gameState !== 'time-up') {
+      if (!sessionTimerRef.current) {
+        setSessionTimeLeft(sessionTimeLimit * 60);
+      }
+      sessionTimerRef.current = setInterval(() => {
+        setSessionTimeLeft(prev => {
+          if (prev <= 1) {
+            clearInterval(sessionTimerRef.current);
+            setGameState('time-up');
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    } else if (sessionTimeLimit === 0) {
+      clearInterval(sessionTimerRef.current);
+    }
+
+    return () => clearInterval(sessionTimerRef.current);
+  }, [sessionTimeLimit, gameState]);
+
+  const handleTimeUpReset = () => {
+    setSessionTimeLimit(0);
+    setGameState('home');
+  }
 
   const getGrade = (finalScore: number) => {
     if (finalScore >= 90) return 'A';
@@ -239,6 +271,8 @@ export default function MathWhizClient() {
 
   const renderContent = () => {
     switch (gameState) {
+      case 'time-up':
+        return <TimeUpScreen onTimerEnd={handleTimeUpReset} />;
       case 'loading':
         return (
           <div className="flex flex-col items-center justify-center h-64">
@@ -301,13 +335,13 @@ export default function MathWhizClient() {
         return <HangmanGame onGameEnd={() => setGameState('game-selection')} />;
       case 'home':
       default:
-        return <HomeScreen onStartGame={handleStartGame} onGoToArcade={handleGoToArcade} />;
+        return <HomeScreen onStartGame={handleStartGame} onGoToArcade={handleGoToArcade} onSetTimer={setSessionTimeLimit} sessionTimeLeft={sessionTimeLeft} />;
     }
   };
 
   return (
     <div className="w-full max-w-2xl mx-auto text-center">
-        {!['playing', 'loading', 'soccer-game', 'scratch-game', 'game-selection', 'memory-game', 'tic-tac-toe', 'hangman-game'].includes(gameState) && (
+        {!['playing', 'loading', 'soccer-game', 'scratch-game', 'game-selection', 'memory-game', 'tic-tac-toe', 'hangman-game', 'time-up'].includes(gameState) && (
             <>
                 <h1 className="text-5xl md:text-6xl font-bold font-headline text-foreground tracking-tight">Math Whiz</h1>
                 <p className="text-muted-foreground mt-2 mb-8 text-lg">Your fun-filled journey to becoming a math expert!</p>

@@ -8,20 +8,34 @@ import { Label } from '@/components/ui/label';
 import type { ProblemType } from '@/components/math-whiz-client';
 import { BookText, Divide, Gamepad2, Minus, Plus, Sparkles, X } from 'lucide-react';
 import { RainbowIcon } from '@/components/icons';
+import ParentalControls from './parental-controls';
 
 interface HomeScreenProps {
   onStartGame: (problemType: ProblemType, difficulty: number) => void;
   onGoToArcade: (difficulty: number) => void;
+  onSetTimer: (minutes: number) => void;
+  sessionTimeLeft: number;
 }
 
-export default function HomeScreen({ onStartGame, onGoToArcade }: HomeScreenProps) {
+export default function HomeScreen({ onStartGame, onGoToArcade, onSetTimer, sessionTimeLeft }: HomeScreenProps) {
   const [difficulty, setDifficulty] = useState(5);
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  };
 
   return (
     <Card className="w-full shadow-lg border-2 border-primary/20 animate-in fade-in-50">
       <CardHeader>
         <CardTitle className="font-headline text-3xl">Choose Your Challenge</CardTitle>
         <CardDescription>Select a difficulty and problem type to begin.</CardDescription>
+        {sessionTimeLeft > 0 && (
+          <div className="!mt-4 text-center text-primary-foreground bg-primary/80 p-3 rounded-lg border border-primary/30">
+            <p className="font-bold">Time Remaining: {formatTime(sessionTimeLeft)}</p>
+          </div>
+        )}
         <div className="!mt-4 text-center text-accent-foreground bg-accent/20 p-3 rounded-lg border border-accent/30 flex items-center justify-center gap-2">
             <Sparkles className="h-5 w-5 text-accent" />
             <p className="font-medium">If you do all 10 math questions you get to play a game</p>
@@ -70,11 +84,12 @@ export default function HomeScreen({ onStartGame, onGoToArcade }: HomeScreenProp
             </Button>
         </div>
       </CardContent>
-      <CardFooter className="flex-col gap-2">
+      <CardFooter className="flex-col gap-4">
         <Button onClick={() => onGoToArcade(difficulty)} className="w-full" size="lg" variant="outline">
           <Gamepad2 className="mr-2 h-5 w-5" />
           Game Arcade
         </Button>
+        <ParentalControls onSetTimer={onSetTimer} />
       </CardFooter>
     </Card>
   );
