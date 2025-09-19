@@ -13,7 +13,7 @@ import {z} from 'genkit';
 import {evaluate} from 'mathjs';
 
 const GenerateMathProblemInputSchema = z.object({
-  problemType: z.enum(['number', 'word']).describe('The type of math problem to generate.'),
+  problemType: z.enum(['word']).describe('The type of math problem to generate.'),
   difficulty: z.number().int().min(1).max(10).describe('The difficulty level of the problem (1-10).'),
   previousQuestions: z.array(z.string()).describe('A list of questions that have already been generated in this round.'),
 });
@@ -57,12 +57,17 @@ const generateMathProblemPrompt = ai.definePrompt({
 Generate a word problem with a difficulty of {{difficulty}} out of 10.
 The problem must have a single numerical answer.
 
-The difficulty should scale for a student as follows:
-- 1-3 (4th-5th Grade): Basic arithmetic (addition, subtraction, multiplication, simple division).
-- 4-6 (6th-7th Grade): Multi-step problems, introduction to fractions, decimals, and percentages.
-- 7-8 (8th Grade): Advanced fraction and decimal operations, ratios, and basic geometry (area, perimeter).
-- 9-10 (9th Grade): Complex multi-step word problems involving fractions, decimals, geometry, or introduction to algebra (e.g., '2x + 5 = 15').
-
+The difficulty corresponds to the student's grade level.
+- Difficulty 1 (1st Grade): Basic addition and subtraction within 20.
+- Difficulty 2 (2nd Grade): Two-digit addition and subtraction, introduction to multiplication.
+- Difficulty 3 (3rd Grade): Multiplication and division facts, simple fractions.
+- Difficulty 4 (4th Grade): Multi-digit multiplication, division with remainders, fraction equivalence.
+- Difficulty 5 (5th Grade): Operations with fractions and decimals.
+- Difficulty 6 (6th Grade): Ratios, percentages, and introduction to integers and basic expressions.
+- Difficulty 7 (7th Grade): Proportional relationships, operations with rational numbers, simple linear equations.
+- Difficulty 8 (8th Grade): More complex linear equations, functions, and introduction to geometry (Pythagorean theorem).
+- Difficulty 9 (9th Grade): Systems of linear equations, quadratic equations, and more advanced geometry.
+- Difficulty 10 (10th Grade): Polynomials, advanced functions, and basic trigonometry.
 
 Do not repeat any of these previous questions:
 {{#if previousQuestions}}
