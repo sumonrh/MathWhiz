@@ -1,0 +1,13 @@
+diff --git a/node_modules/react-canvas-draw/package.json b/node_modules/react-canvas-draw/package.json
+index 5121b83..243306d 100644
+--- a/node_modules/react-canvas-draw/package.json
++++ b/node_modules/react-canvas-draw/package.json
+@@ -62,6 +62,6 @@
+   },
+   "peerDependencies": {
+-    "react": "16.x || 17.x",
+-    "react-dom": "16.x || 17.x"
++    "react": "16.x || 17.x || 18.x",
++    "react-dom": "16.x || 17.x || 18.x"
+   }
+ }
