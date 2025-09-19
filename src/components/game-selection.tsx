@@ -44,7 +44,7 @@ export default function GameSelection({ onGameSelect, onBack, isBonusRound }: Ga
         >
             <BrainCircuit className='w-10 h-10 text-primary'/>
             <h3 className="text-xl font-semibold">Memory Match</h3>
-            <p className="text-muted-foreground text-sm">Find all the matching pairs of cards. (Coming Soon)</p>
+            <p className="text-muted-foreground text-sm">Find all the matching pairs of cards.</p>
         </div>
 
         <div 
@@ -53,7 +53,7 @@ export default function GameSelection({ onGameSelect, onBack, isBonusRound }: Ga
         >
             <Grip className='w-10 h-10 text-primary'/>
             <h3 className="text-xl font-semibold">Tic-Tac-Toe</h3>
-            <p className="text-muted-foreground text-sm">A classic game of Xs and Os. (Coming Soon)</p>
+            <p className="text-muted-foreground text-sm">A classic game of Xs and Os.</p>
         </div>
 
         <div 
@@ -62,7 +62,7 @@ export default function GameSelection({ onGameSelect, onBack, isBonusRound }: Ga
         >
             <VenetianMask className='w-10 h-10 text-primary'/>
             <h3 className="text-xl font-semibold">Hangman</h3>
-            <p className="text-muted-foreground text-sm">Guess the secret word before it's too late! (Coming Soon)</p>
+            <p className="text-muted-foreground text-sm">Guess the secret word before it's too late!</p>
         </div>
         
       </CardContent>
