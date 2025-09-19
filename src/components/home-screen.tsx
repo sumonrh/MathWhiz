@@ -44,7 +44,6 @@ export default function HomeScreen({ onStartGame }: HomeScreenProps) {
             <Button
                 className="w-full text-lg"
                 size="lg"
-                variant="secondary"
                 onClick={() => onStartGame('number', difficulty)}
             >
                 <div className='flex gap-2'>
