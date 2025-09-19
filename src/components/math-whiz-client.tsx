@@ -155,7 +155,9 @@ export default function MathWhizClient() {
       setScore(newScore);
       setFeedback({ type: 'correct', message: 'Great job!' });
       
-      setShowPracticeDialog(false);
+      if (showPracticeDialog) {
+        setShowPracticeDialog(false);
+      }
 
       setTimeout(() => {
         setFeedback(null);
@@ -163,9 +165,11 @@ export default function MathWhizClient() {
       }, 1500);
 
     } else { // Incorrect Answer
-      if (isSecondAttempt) {
+      if (isSecondAttempt || showPracticeDialog) {
         setFeedback({ type: 'incorrect', message: `The correct answer was ${currentProblem.answer}` });
-        setShowPracticeDialog(false);
+        if (showPracticeDialog) {
+          setShowPracticeDialog(false);
+        }
         setTimeout(() => {
           setFeedback(null);
           proceedToNextProblem();
