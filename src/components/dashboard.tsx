@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Lock } from 'lucide-react';
 
 interface DashboardProps {
   score: number;
@@ -20,6 +20,8 @@ export default function Dashboard({
   onStartBonusRound,
   difficulty
 }: DashboardProps) {
+
+  const canPlayBonus = score >= 60;
 
   return (
     <div className="w-full space-y-6 animate-in fade-in-50">
@@ -43,10 +45,17 @@ export default function Dashboard({
                 </div>
             </CardContent>
              <CardFooter className="flex-col gap-2">
-                <Button onClick={onStartBonusRound} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" size="lg">
-                    <Sparkles className="mr-2 h-5 w-5 animate-pulse" />
-                    Choose Your Bonus Game!
-                </Button>
+                {canPlayBonus ? (
+                    <Button onClick={onStartBonusRound} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" size="lg">
+                        <Sparkles className="mr-2 h-5 w-5 animate-pulse" />
+                        Choose Your Bonus Game!
+                    </Button>
+                ) : (
+                    <div className="text-center w-full bg-muted p-4 rounded-lg">
+                        <Lock className="mx-auto h-6 w-6 text-muted-foreground" />
+                        <p className="font-semibold mt-2">Try again and get a score of 60% or more to play the game.</p>
+                    </div>
+                )}
                 <Button onClick={onPlayAgain} className="w-full" size="lg" variant="outline">
                     Play Again
                 </Button>
