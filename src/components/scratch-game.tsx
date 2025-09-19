@@ -23,84 +23,112 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return;
 
-    // Fill the canvas with a solid color
-    ctx.fillStyle = '#cccccc';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.font = '24px "PT Sans"';
-    ctx.fillStyle = '#555555';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('Scratch Here!', canvas.width / 2, canvas.height / 2);
+    const setupCanvas = () => {
+        // Set canvas dimensions
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
 
-    ctx.globalCompositeOperation = 'destination-out';
-  }, []);
+        // Fill the canvas with a solid color
+        ctx.fillStyle = '#cccccc';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.font = '24px "PT Sans"';
+        ctx.fillStyle = '#555555';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Scratch Here!', canvas.clientWidth / 2, canvas.clientHeight / 2);
 
-  const getPos = (canvas: HTMLCanvasElement, e: MouseEvent | TouchEvent) => {
-    const rect = canvas.getBoundingClientRect();
-    if (e instanceof MouseEvent) {
-      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    } else if (e.touches && e.touches.length > 0) {
-      return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
-    }
-    return { x: 0, y: 0 };
-  };
+        // Set the composite operation for scratching
+        ctx.globalCompositeOperation = 'destination-out';
+    };
 
-  const scratch = (ctx: CanvasRenderingContext2D, x: number, y: number) => {
-    ctx.beginPath();
-    ctx.arc(x, y, SCRATCH_RADIUS, 0, Math.PI * 2, true);
-    ctx.fill();
-  };
+    setupCanvas();
 
-  const checkScratchAmount = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return;
+    const getPos = (e: MouseEvent | TouchEvent) => {
+        const rect = canvas.getBoundingClientRect();
+        if (e instanceof MouseEvent) {
+            return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        } else if (e.touches && e.touches.length > 0) {
+            return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+        }
+        return null;
+    };
 
-    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const pixels = imageData.data;
-    let transparentPixels = 0;
+    const scratch = (x: number, y: number) => {
+        ctx.beginPath();
+        ctx.arc(x, y, SCRATCH_RADIUS, 0, Math.PI * 2, true);
+        ctx.fill();
+    };
+    
+    const checkScratchAmount = () => {
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const pixels = imageData.data;
+        let transparentPixels = 0;
 
-    for (let i = 0; i < pixels.length; i += 4) {
-      if (pixels[i + 3] === 0) {
-        transparentPixels++;
-      }
-    }
+        for (let i = 0; i < pixels.length; i += 4) {
+            if (pixels[i + 3] === 0) {
+                transparentPixels++;
+            }
+        }
 
-    const totalPixels = canvas.width * canvas.height;
-    const percentage = (transparentPixels / totalPixels) * 100;
+        const totalPixels = canvas.width * canvas.height;
+        const percentage = (transparentPixels / totalPixels) * 100;
+        
+        if (percentage > SCRATCH_THRESHOLD && !isScratchedEnough) {
+            setIsScratchedEnough(true);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+    };
 
-    if (percentage > SCRATCH_THRESHOLD) {
-      setIsScratchedEnough(true);
-      // Clear the rest of the canvas
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-  };
+    const handleStart = (e: MouseEvent | TouchEvent) => {
+        e.preventDefault();
+        isDrawing.current = true;
+        const pos = getPos(e);
+        if (pos) {
+            scratch(pos.x, pos.y);
+        }
+    };
+    
+    const handleMove = (e: MouseEvent | TouchEvent) => {
+        e.preventDefault();
+        if (!isDrawing.current) return;
+        const pos = getPos(e);
+        if (pos) {
+            scratch(pos.x, pos.y);
+        }
+    };
 
-  const handleStart = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
-    isDrawing.current = true;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const pos = getPos(canvas, e.nativeEvent);
-    scratch(ctx, pos.x, pos.y);
-  };
-  
-  const handleMove = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
-    if (!isDrawing.current) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const pos = getPos(canvas, e.nativeEvent);
-    scratch(ctx, pos.x, pos.y);
-  };
+    const handleEnd = (e: MouseEvent | TouchEvent) => {
+        e.preventDefault();
+        isDrawing.current = false;
+        // Check on a timeout to allow the last scratch to render
+        setTimeout(checkScratchAmount, 100);
+    };
 
-  const handleEnd = () => {
-    isDrawing.current = false;
-    checkScratchAmount();
-  };
+    // Add event listeners
+    canvas.addEventListener('mousedown', handleStart);
+    canvas.addEventListener('mousemove', handleMove);
+    canvas.addEventListener('mouseup', handleEnd);
+    canvas.addEventListener('mouseleave', handleEnd);
+
+    canvas.addEventListener('touchstart', handleStart, { passive: false });
+    canvas.addEventListener('touchmove', handleMove, { passive: false });
+    canvas.addEventListener('touchend', handleEnd, { passive: false });
+
+    // Cleanup function
+    return () => {
+        canvas.removeEventListener('mousedown', handleStart);
+        canvas.removeEventListener('mousemove', handleMove);
+        canvas.removeEventListener('mouseup', handleEnd);
+        canvas.removeEventListener('mouseleave', handleEnd);
+
+        canvas.removeEventListener('touchstart', handleStart);
+        canvas.removeEventListener('touchmove', handleMove);
+        canvas.removeEventListener('touchend', handleEnd);
+    };
+  }, [isScratchedEnough]);
 
 
   return (
@@ -117,16 +145,7 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
             </div>
             <canvas
               ref={canvasRef}
-              width="448"
-              height="252"
               className="absolute inset-0 w-full h-full cursor-pointer"
-              onMouseDown={handleStart}
-              onMouseMove={handleMove}
-              onMouseUp={handleEnd}
-              onMouseLeave={handleEnd}
-              onTouchStart={handleStart}
-              onTouchMove={handleMove}
-              onTouchEnd={handleEnd}
             />
         </div>
         <div className='pt-4'>
