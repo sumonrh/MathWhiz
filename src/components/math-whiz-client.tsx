@@ -178,6 +178,17 @@ export default function MathWhizClient() {
     }
   };
 
+  const handleClosePractice = () => {
+    setShowPracticeDialog(false);
+    if (currentProblem) {
+      setFeedback({ type: 'incorrect', message: `The correct answer was ${currentProblem.answer}` });
+      setTimeout(() => {
+        setFeedback(null);
+        proceedToNextProblem();
+      }, 1500);
+    }
+  }
+
   const renderContent = () => {
     switch (gameState) {
       case 'loading':
@@ -211,14 +222,7 @@ export default function MathWhizClient() {
             {currentProblem && (
               <PracticeDialog
                 isOpen={showPracticeDialog}
-                onClose={() => {
-                  setShowPracticeDialog(false);
-                  setFeedback({ type: 'incorrect', message: `The correct answer was ${currentProblem.answer}` });
-                  setTimeout(() => {
-                    setFeedback(null);
-                    proceedToNextProblem();
-                  }, 1500);
-                }}
+                onClose={handleClosePractice}
                 problem={currentProblem}
                 onAnswerSubmit={handleAnswerSubmit}
               />
