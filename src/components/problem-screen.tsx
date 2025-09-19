@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { X, Check } from 'lucide-react';
 import { SoccerBallIcon, SoccerGoalIcon } from './icons';
+import { cn } from '@/lib/utils';
 
 interface ProblemScreenProps {
   problem: { question: string; answer: string } | null;
@@ -56,6 +57,17 @@ export default function ProblemScreen({
         <div className="flex justify-between items-center pt-4">
             <span className="text-sm font-semibold capitalize text-muted-foreground">Problem {problemNumber} of {totalProblems}</span>
             <span className="text-sm font-semibold text-muted-foreground">Difficulty Level: {difficulty}</span>
+        </div>
+        <div className="flex justify-center items-center gap-1.5 mt-2">
+            {Array.from({ length: 10 }, (_, i) => (
+                <div
+                key={i}
+                className={cn(
+                    'w-full h-2 rounded-full',
+                    i < difficulty ? 'bg-primary' : 'bg-muted/50'
+                )}
+                />
+            ))}
         </div>
         <div className="flex justify-start my-2">
             <Button variant="link" onClick={onEndGame} className="text-muted-foreground h-auto p-0">
