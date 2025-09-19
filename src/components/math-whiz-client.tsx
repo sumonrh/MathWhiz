@@ -7,6 +7,7 @@ import Dashboard from '@/components/dashboard';
 import { generateMathProblemAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Loader } from 'lucide-react';
+import { PracticeDialog } from '@/components/practice-dialog';
 
 export type GameState = 'home' | 'playing' | 'dashboard' | 'loading';
 export type ProblemType = 'number' | 'word';
@@ -28,6 +29,8 @@ export default function MathWhizClient() {
   const [previousQuestions, setPreviousQuestions] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<{ type: 'correct' | 'incorrect'; message: string } | null>(null);
   const [grade, setGrade] = useState('');
+  const [showPracticeDialog, setShowPracticeDialog] = useState(false);
+  const [isSecondAttempt, setIsSecondAttempt] = useState(false);
   const { toast } = useToast();
 
   const nextProblemRef = useRef<CurrentProblem | null>(null);
@@ -74,9 +77,9 @@ export default function MathWhizClient() {
 
     fetchProblem(type, selectedDifficulty, []).then((problem) => {
         if (problem) {
-            setCurrentProblem(problem);
             setPreviousQuestions([problem.question]);
             setProblemNumber(1);
+            setCurrentProblem(problem);
             setGameState('playing');
         } else {
             setGameState('home');
@@ -84,7 +87,6 @@ export default function MathWhizClient() {
     });
   };
 
-  // Pre-fetch the next problem
   useEffect(() => {
     if (gameState === 'playing' && problemType && problemNumber > 0 && problemNumber < PROBLEMS_PER_ROUND && !isFetchingNext.current && !nextProblemRef.current) {
       isFetchingNext.current = true;
@@ -95,8 +97,7 @@ export default function MathWhizClient() {
         isFetchingNext.current = false;
       });
     }
-  }, [gameState, problemType, difficulty, previousQuestions, problemNumber, fetchProblem, currentProblem]);
-
+  }, [gameState, problemType, difficulty, previousQuestions, problemNumber, fetchProblem]);
 
   const handlePlayAgain = () => {
     setGameState('home');
@@ -109,61 +110,73 @@ export default function MathWhizClient() {
     setPreviousQuestions([]);
   };
 
+  const proceedToNextProblem = useCallback(() => {
+    if (!problemType) return;
+    
+    const nextProblemNumber = problemNumber + 1;
+
+    if (nextProblemNumber <= PROBLEMS_PER_ROUND) {
+      const showNextProblem = (problem: CurrentProblem) => {
+        setCurrentProblem(problem);
+        setProblemNumber(nextProblemNumber);
+        setPreviousQuestions(prev => [...prev, problem.question]);
+        nextProblemRef.current = null;
+        setIsSecondAttempt(false); 
+      }
+
+      if (nextProblemRef.current) {
+        showNextProblem(nextProblemRef.current);
+      } else {
+        setGameState('loading');
+        isFetchingNext.current = true;
+        fetchProblem(problemType, difficulty, [...previousQuestions]).then((problem) => {
+          if (problem) {
+            setGameState('playing');
+            showNextProblem(problem);
+          } else {
+            setGameState('home');
+          }
+          isFetchingNext.current = false;
+        });
+      }
+    } else {
+      setGrade(getGrade(score));
+      setGameState('dashboard');
+    }
+  }, [problemType, problemNumber, score, difficulty, previousQuestions, fetchProblem]);
+
   const handleAnswerSubmit = (userAnswerStr: string) => {
     if (!currentProblem || !problemType) return;
 
     const isCorrect = userAnswerStr.trim() === currentProblem.answer.trim();
-    const newScore = score + (isCorrect ? (100 / PROBLEMS_PER_ROUND) : 0);
     
-    setScore(newScore);
-    
-    // Add current question to previous questions *before* setting feedback
-    // to ensure the pre-fetch for the next problem has the most up-to-date list.
-    const updatedPrevQuestions = [...previousQuestions, currentProblem.question];
-    setPreviousQuestions(updatedPrevQuestions);
-
-    setFeedback({
-      type: isCorrect ? 'correct' : 'incorrect',
-      message: isCorrect ? 'Great job!' : `The correct answer was ${currentProblem.answer}`,
-    });
-
-    setTimeout(() => {
-      setFeedback(null);
+    if (isCorrect) {
+      const newScore = score + (isSecondAttempt ? 0 : (100 / PROBLEMS_PER_ROUND));
+      setScore(newScore);
+      setFeedback({ type: 'correct', message: 'Great job!' });
       
-      const nextProblemNumber = problemNumber + 1;
+      setShowPracticeDialog(false);
 
-      if (nextProblemNumber <= PROBLEMS_PER_ROUND) {
-        const showNextProblem = (problem: CurrentProblem) => {
-          setCurrentProblem(problem);
-          setProblemNumber(nextProblemNumber);
-          // The previous questions list is now updated when setting the problem, not before
-          setPreviousQuestions(prev => [...prev, problem.question]);
-          nextProblemRef.current = null; // Clear the ref
-        }
+      setTimeout(() => {
+        setFeedback(null);
+        proceedToNextProblem();
+      }, 1500);
 
-        if (nextProblemRef.current) {
-          showNextProblem(nextProblemRef.current);
-        } else {
-          // Fallback to loading state if pre-fetch isn't complete
-          setGameState('loading');
-          isFetchingNext.current = true;
-          fetchProblem(problemType, difficulty, updatedPrevQuestions).then((problem) => {
-            if (problem) {
-              setGameState('playing');
-              showNextProblem(problem);
-            } else {
-              setGameState('home');
-            }
-            isFetchingNext.current = false;
-          });
-        }
+    } else { // Incorrect Answer
+      if (isSecondAttempt) {
+        setFeedback({ type: 'incorrect', message: `The correct answer was ${currentProblem.answer}` });
+        setShowPracticeDialog(false);
+        setTimeout(() => {
+          setFeedback(null);
+          proceedToNextProblem();
+        }, 1500);
       } else {
-        setGrade(getGrade(newScore));
-        setGameState('dashboard');
+        // First incorrect attempt, show practice dialog
+        setIsSecondAttempt(true);
+        setShowPracticeDialog(true);
       }
-    }, 1500);
+    }
   };
-
 
   const renderContent = () => {
     switch (gameState) {
@@ -177,7 +190,6 @@ export default function MathWhizClient() {
         );
       case 'playing':
          if (!currentProblem) {
-            // This can happen briefly on initial load for a new game
             return (
                 <div className="flex flex-col items-center justify-center h-64">
                     <Loader className="h-12 w-12 animate-spin text-primary" />
@@ -186,15 +198,32 @@ export default function MathWhizClient() {
             );
         }
         return (
-          <ProblemScreen
-            problem={currentProblem}
-            onAnswerSubmit={handleAnswerSubmit}
-            onEndGame={handleEndGame}
-            feedback={feedback}
-            problemNumber={problemNumber}
-            totalProblems={PROBLEMS_PER_ROUND}
-            difficulty={difficulty}
-          />
+          <>
+            <ProblemScreen
+              problem={currentProblem}
+              onAnswerSubmit={handleAnswerSubmit}
+              onEndGame={handleEndGame}
+              feedback={feedback}
+              problemNumber={problemNumber}
+              totalProblems={PROBLEMS_PER_ROUND}
+              difficulty={difficulty}
+            />
+            {currentProblem && (
+              <PracticeDialog
+                isOpen={showPracticeDialog}
+                onClose={() => {
+                  setShowPracticeDialog(false);
+                  setFeedback({ type: 'incorrect', message: `The correct answer was ${currentProblem.answer}` });
+                  setTimeout(() => {
+                    setFeedback(null);
+                    proceedToNextProblem();
+                  }, 1500);
+                }}
+                problem={currentProblem}
+                onAnswerSubmit={handleAnswerSubmit}
+              />
+            )}
+          </>
         );
       case 'dashboard':
         return (
