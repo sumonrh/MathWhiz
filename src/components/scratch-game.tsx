@@ -20,7 +20,7 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return;
 
     // Fill the canvas with a solid color
@@ -34,49 +34,50 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
 
     ctx.globalCompositeOperation = 'destination-out';
   }, []);
-  
+
   const getPos = (canvas: HTMLCanvasElement, e: MouseEvent | TouchEvent) => {
     const rect = canvas.getBoundingClientRect();
     if (e instanceof MouseEvent) {
-        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    } else {
-        return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    } else if (e.touches && e.touches.length > 0) {
+      return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
     }
-  }
+    return { x: 0, y: 0 };
+  };
 
   const scratch = (ctx: CanvasRenderingContext2D, x: number, y: number) => {
     ctx.beginPath();
     ctx.arc(x, y, SCRATCH_RADIUS, 0, Math.PI * 2, true);
     ctx.fill();
   };
-  
+
   const checkScratchAmount = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return;
-    
+
     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
     const pixels = imageData.data;
     let transparentPixels = 0;
-    
+
     for (let i = 0; i < pixels.length; i += 4) {
       if (pixels[i + 3] === 0) {
         transparentPixels++;
       }
     }
-    
+
     const totalPixels = canvas.width * canvas.height;
     const percentage = (transparentPixels / totalPixels) * 100;
-    
+
     if (percentage > SCRATCH_THRESHOLD) {
       setIsScratchedEnough(true);
       // Clear the rest of the canvas
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
-  }
+  };
 
-  const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+  const handleStart = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
     isDrawing.current = true;
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -86,7 +87,7 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
     scratch(ctx, pos.x, pos.y);
   };
   
-  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+  const handleMove = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
     if (!isDrawing.current) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -96,7 +97,7 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
     scratch(ctx, pos.x, pos.y);
   };
 
-  const handleMouseUp = () => {
+  const handleEnd = () => {
     isDrawing.current = false;
     checkScratchAmount();
   };
@@ -109,7 +110,7 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
         <CardDescription>Use your mouse or finger to scratch off the card and reveal your prize.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 flex flex-col items-center">
-        <div className="relative w-full max-w-md aspect-video rounded-lg overflow-hidden border-2 border-dashed">
+        <div className="relative w-full max-w-md aspect-video rounded-lg overflow-hidden border-2 border-dashed touch-none">
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-yellow-300 to-orange-400">
                 <Trophy className="w-24 h-24 text-yellow-600" />
                 <p className="text-2xl font-bold text-white mt-2">You're a Winner!</p>
@@ -119,13 +120,13 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
               width="448"
               height="252"
               className="absolute inset-0 w-full h-full cursor-pointer"
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseUp={handleMouseUp}
-              onMouseLeave={handleMouseUp}
-              onTouchStart={handleMouseDown}
-              onTouchMove={handleMouseMove}
-              onTouchEnd={handleMouseUp}
+              onMouseDown={handleStart}
+              onMouseMove={handleMove}
+              onMouseUp={handleEnd}
+              onMouseLeave={handleEnd}
+              onTouchStart={handleStart}
+              onTouchMove={handleMove}
+              onTouchEnd={handleEnd}
             />
         </div>
         <div className='pt-4'>
