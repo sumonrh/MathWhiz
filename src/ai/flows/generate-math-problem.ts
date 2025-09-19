@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview Generates math problems (number or word) using an AI model.
+ * @fileOverview Generates math problems (word) using an AI model.
  *
  * - generateMathProblem - A function that generates a math problem.
  * - GenerateMathProblemInput - The input type for the generateMathProblem function.
