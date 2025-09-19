@@ -68,3 +68,13 @@ export const SoccerGoalIcon = (props: SVGProps<SVGSVGElement>) => (
         </g>
     </svg>
 );
+
+export const RainbowIcon = (props: SVGProps<SVGSVGElement>) => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" {...props}>
+      <path d="M22 17a10 10 0 0 0-20 0" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="M20 17a8 8 0 0 0-16 0" stroke="#f97316" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="M18 17a6 6 0 0 0-12 0" stroke="#eab308" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="M16 17a4 4 0 0 0-8 0" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="M14 17a2 2 0 0 0-4 0" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  );

@@ -6,7 +6,7 @@ import ProblemScreen from '@/components/problem-screen';
 import Dashboard from '@/components/dashboard';
 import { generateMathProblemAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Loader } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { PracticeDialog } from '@/components/practice-dialog';
 
 export type GameState = 'home' | 'playing' | 'dashboard' | 'loading';
@@ -193,7 +193,7 @@ export default function MathWhizClient() {
         return (
           <div className="flex flex-col items-center justify-center h-64">
             <p className="text-2xl font-bold text-accent mb-4 animate-pulse">You can do it!</p>
-            <Loader className="h-12 w-12 animate-spin text-primary" />
+            <Loader2 className="h-12 w-12 animate-spin text-primary" />
             <p className="mt-4 text-muted-foreground">Generating your next math problem...</p>
           </div>
         );
@@ -201,7 +201,7 @@ export default function MathWhizClient() {
          if (!currentProblem) {
             return (
                 <div className="flex flex-col items-center justify-center h-64">
-                    <Loader className="h-12 w-12 animate-spin text-primary" />
+                    <Loader2 className="h-12 w-12 animate-spin text-primary" />
                     <p className="mt-4 text-muted-foreground">Loading problem...</p>
                 </div>
             );
