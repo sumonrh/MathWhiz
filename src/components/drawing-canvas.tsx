@@ -103,6 +103,7 @@ const DrawingCanvas = () => {
       <canvas ref={canvasRef} className="absolute top-0 left-0 w-full h-full" />
       <div className="absolute top-2 right-2">
         <Button
+          type="button"
           variant="outline"
           size="icon"
           onClick={handleClear}
