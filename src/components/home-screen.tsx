@@ -7,6 +7,7 @@ import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
 import { BrainCircuit, BookText } from 'lucide-react';
 import type { ProblemType } from '@/components/math-whiz-client';
+import { cn } from '@/lib/utils';
 
 interface HomeScreenProps {
   onStartGame: (problemType: ProblemType, difficulty: number) => void;
@@ -53,6 +54,17 @@ export default function HomeScreen({ onStartGame }: HomeScreenProps) {
                 value={[difficulty]} 
                 onValueChange={(value) => setDifficulty(value[0])}
             />
+            <div className="flex justify-center items-center gap-1.5">
+                {Array.from({ length: 10 }, (_, i) => (
+                    <div
+                    key={i}
+                    className={cn(
+                        'w-full h-2 rounded-full',
+                        i < difficulty ? 'bg-primary' : 'bg-muted/50'
+                    )}
+                    />
+                ))}
+            </div>
              <div className="flex justify-between text-sm text-muted-foreground">
                 <span>Easy</span>
                 <span>Hard</span>
