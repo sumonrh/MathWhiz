@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
 import type { ProblemType } from '@/components/math-whiz-client';
+import { Divide, Minus, Plus, X } from 'lucide-react';
 
 interface HomeScreenProps {
   onStartGame: (problemType: ProblemType, difficulty: number) => void;
@@ -18,7 +19,7 @@ export default function HomeScreen({ onStartGame }: HomeScreenProps) {
     <Card className="w-full shadow-lg border-2 border-primary/20 animate-in fade-in-50">
       <CardHeader>
         <CardTitle className="font-headline text-3xl">Choose Your Challenge</CardTitle>
-        <CardDescription>Select a difficulty to begin.</CardDescription>
+        <CardDescription>Select a difficulty and problem type to begin.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-8">
         <div className="space-y-4 pt-4">
@@ -39,13 +40,26 @@ export default function HomeScreen({ onStartGame }: HomeScreenProps) {
                 <span>Hard</span>
             </div>
         </div>
-        <Button
-            className="w-full text-lg"
-            size="lg"
-            onClick={() => onStartGame('word', difficulty)}
-        >
-            Start Challenge
-        </Button>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Button
+                className="w-full text-lg"
+                size="lg"
+                variant="secondary"
+                onClick={() => onStartGame('number', difficulty)}
+            >
+                <div className='flex gap-2'>
+                    <Plus /> <Minus /> <X /> <Divide />
+                </div>
+                 Number Problems
+            </Button>
+            <Button
+                className="w-full text-lg"
+                size="lg"
+                onClick={() => onStartGame('word', difficulty)}
+            >
+                 Word Problems
+            </Button>
+        </div>
       </CardContent>
     </Card>
   );
