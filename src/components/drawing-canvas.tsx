@@ -1,22 +1,16 @@
 'use client';
 
-import React, { useRef, useImperativeHandle, forwardRef } from 'react';
+import React, { useRef } from 'react';
 import CanvasDraw from 'react-canvas-draw';
 import { Button } from '@/components/ui/button';
 import { Eraser } from 'lucide-react';
 
-const DrawingCanvas = forwardRef((props, ref) => {
+const DrawingCanvas = () => {
   const canvasRef = useRef<CanvasDraw>(null);
 
-  useImperativeHandle(ref, () => ({
-    clear: () => {
-      canvasRef.current?.clear();
-    },
-    getDataURL: () => {
-      // This is not used but good to keep for future use
-      return canvasRef.current?.getDataURL();
-    }
-  }));
+  const handleClear = () => {
+    canvasRef.current?.clear();
+  };
 
   return (
     <div className="relative w-full h-full min-h-[280px] border rounded-lg bg-white">
@@ -32,7 +26,7 @@ const DrawingCanvas = forwardRef((props, ref) => {
         <Button
           variant="outline"
           size="icon"
-          onClick={() => canvasRef.current?.clear()}
+          onClick={handleClear}
           title="Clear Canvas"
         >
           <Eraser className="h-4 w-4" />
@@ -40,8 +34,6 @@ const DrawingCanvas = forwardRef((props, ref) => {
       </div>
     </div>
   );
-});
-
-DrawingCanvas.displayName = 'DrawingCanvas';
+};
 
 export default DrawingCanvas;

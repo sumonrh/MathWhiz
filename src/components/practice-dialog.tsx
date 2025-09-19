@@ -39,12 +39,10 @@ export function PracticeDialog({
 }: PracticeDialogProps) {
   const [answer, setAnswer] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
-  const canvasRef = useRef<{ clear: () => void }>(null);
-
+  
   useEffect(() => {
     if (isOpen) {
       setAnswer('');
-      canvasRef.current?.clear();
       setTimeout(() => inputRef.current?.focus(), 100);
     }
   }, [isOpen]);
@@ -86,7 +84,7 @@ export function PracticeDialog({
           </div>
           <div className="flex flex-col gap-2">
             <p className="text-sm text-center text-muted-foreground">Scratchpad</p>
-            <DrawingCanvas ref={canvasRef} />
+            <DrawingCanvas />
           </div>
         </div>
         <DialogFooter>
