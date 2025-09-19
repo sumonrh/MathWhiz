@@ -56,6 +56,7 @@ export default function ProblemScreen({
       <CardHeader className="relative">
         <div className="flex justify-between items-center pt-4">
             <span className="text-sm font-semibold capitalize text-muted-foreground">Problem {problemNumber} of {totalProblems}</span>
+             <span className="text-sm font-semibold capitalize text-muted-foreground">Difficulty: {difficulty}</span>
         </div>
         <div className="flex justify-start my-2">
             <Button variant="link" onClick={onEndGame} className="text-muted-foreground h-auto p-0">
