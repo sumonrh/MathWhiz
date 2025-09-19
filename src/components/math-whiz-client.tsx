@@ -202,10 +202,10 @@ export default function MathWhizClient() {
     }
   };
 
-  const handleGoToArcade = () => {
+  const handleGoToArcade = (challengeDifficulty: number) => {
     setIsChallengeLoading(true);
     setShowChallengeDialog(true);
-    fetchProblem('word', 10, []).then((problem) => {
+    fetchProblem('word', challengeDifficulty, []).then((problem) => {
       if (problem) {
         setChallengeProblem(problem);
       } else {
@@ -283,22 +283,22 @@ export default function MathWhizClient() {
             score={score}
             grade={grade}
             onPlayAgain={handlePlayAgain}
-            onStartBonusRound={handleGoToArcade}
+            onStartBonusRound={() => handleGoToArcade(difficulty)}
             difficulty={difficulty}
           />
         );
       case 'game-selection':
         return <GameSelection onGameSelect={handleGameSelect} onBack={handlePlayAgain} isBonusRound={score >= 60 && problemNumber === PROBLEMS_PER_ROUND} />;
       case 'soccer-game':
-        return <BonusGame onGameEnd={handleGoToArcade} />;
+        return <BonusGame onGameEnd={() => setGameState('game-selection')} />;
       case 'scratch-game':
-        return <ScratchGame onGameEnd={handleGoToArcade} />;
+        return <ScratchGame onGameEnd={() => setGameState('game-selection')} />;
       case 'memory-game':
-        return <MemoryGame onGameEnd={handleGoToArcade} />;
+        return <MemoryGame onGameEnd={() => setGameState('game-selection')} />;
       case 'tic-tac-toe':
-        return <TicTacToe onGameEnd={handleGoToArcade} />;
+        return <TicTacToe onGameEnd={() => setGameState('game-selection')} />;
       case 'hangman-game':
-        return <HangmanGame onGameEnd={handleGoToArcade} />;
+        return <HangmanGame onGameEnd={() => setGameState('game-selection')} />;
       case 'home':
       default:
         return <HomeScreen onStartGame={handleStartGame} onGoToArcade={handleGoToArcade} />;

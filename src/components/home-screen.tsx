@@ -11,7 +11,7 @@ import { RainbowIcon } from '@/components/icons';
 
 interface HomeScreenProps {
   onStartGame: (problemType: ProblemType, difficulty: number) => void;
-  onGoToArcade: () => void;
+  onGoToArcade: (difficulty: number) => void;
 }
 
 export default function HomeScreen({ onStartGame, onGoToArcade }: HomeScreenProps) {
@@ -71,7 +71,7 @@ export default function HomeScreen({ onStartGame, onGoToArcade }: HomeScreenProp
         </div>
       </CardContent>
       <CardFooter className="flex-col gap-2">
-        <Button onClick={onGoToArcade} className="w-full" size="lg" variant="outline">
+        <Button onClick={() => onGoToArcade(difficulty)} className="w-full" size="lg" variant="outline">
           <Gamepad2 className="mr-2 h-5 w-5" />
           Game Arcade
         </Button>
