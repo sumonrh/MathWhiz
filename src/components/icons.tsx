@@ -76,5 +76,6 @@ export const RainbowIcon = (props: SVGProps<SVGSVGElement>) => (
       <path d="M18 17a6 6 0 0 0-12 0" stroke="#eab308" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
       <path d="M16 17a4 4 0 0 0-8 0" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
       <path d="M14 17a2 2 0 0 0-4 0" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="M12 17a0 0 0 0 0 0 0" stroke="#8b5cf6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
   );
