@@ -170,6 +170,7 @@ export default function MathWhizClient() {
       case 'loading':
         return (
           <div className="flex flex-col items-center justify-center h-64">
+            <p className="text-2xl font-bold text-accent mb-4 animate-pulse">You can do it!</p>
             <Loader className="h-12 w-12 animate-spin text-primary" />
             <p className="mt-4 text-muted-foreground">Generating your next math problem...</p>
           </div>
