@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Trophy } from 'lucide-react';
+import { Medal, Trophy } from 'lucide-react';
 
 interface ScratchGameProps {
   onGameEnd: () => void;
@@ -23,7 +23,10 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return;
 
+    let isMounted = true;
+
     const setupCanvas = () => {
+        if (!canvas) return;
         // Set canvas dimensions
         const dpr = window.devicePixelRatio || 1;
         const rect = canvas.getBoundingClientRect();
@@ -33,7 +36,7 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
 
         // Fill the canvas with a solid color
         ctx.fillStyle = '#cccccc';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight);
         ctx.font = '24px "PT Sans"';
         ctx.fillStyle = '#555555';
         ctx.textAlign = 'center';
@@ -57,12 +60,14 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
     };
 
     const scratch = (x: number, y: number) => {
+        if (!ctx) return;
         ctx.beginPath();
         ctx.arc(x, y, SCRATCH_RADIUS, 0, Math.PI * 2, true);
         ctx.fill();
     };
     
     const checkScratchAmount = () => {
+        if (!canvas || !ctx) return;
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const pixels = imageData.data;
         let transparentPixels = 0;
@@ -73,12 +78,15 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
             }
         }
 
-        const totalPixels = canvas.width * canvas.height;
+        const totalPixels = (canvas.width * canvas.height) / (window.devicePixelRatio**2);
         const percentage = (transparentPixels / totalPixels) * 100;
         
-        if (percentage > SCRATCH_THRESHOLD && !isScratchedEnough) {
-            setIsScratchedEnough(true);
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (percentage > SCRATCH_THRESHOLD) {
+            if (isMounted && !isScratchedEnough) {
+              setIsScratchedEnough(true);
+              // Clear the entire canvas to reveal the background
+              ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
         }
     };
 
@@ -116,17 +124,26 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
     canvas.addEventListener('touchstart', handleStart, { passive: false });
     canvas.addEventListener('touchmove', handleMove, { passive: false });
     canvas.addEventListener('touchend', handleEnd, { passive: false });
+    
+    const handleResize = () => {
+      setupCanvas();
+    };
+    window.addEventListener('resize', handleResize);
 
     // Cleanup function
     return () => {
-        canvas.removeEventListener('mousedown', handleStart);
-        canvas.removeEventListener('mousemove', handleMove);
-        canvas.removeEventListener('mouseup', handleEnd);
-        canvas.removeEventListener('mouseleave', handleEnd);
+        isMounted = false;
+        window.removeEventListener('resize', handleResize);
+        if (canvas) {
+          canvas.removeEventListener('mousedown', handleStart);
+          canvas.removeEventListener('mousemove', handleMove);
+          canvas.removeEventListener('mouseup', handleEnd);
+          canvas.removeEventListener('mouseleave', handleEnd);
 
-        canvas.removeEventListener('touchstart', handleStart);
-        canvas.removeEventListener('touchmove', handleMove);
-        canvas.removeEventListener('touchend', handleEnd);
+          canvas.removeEventListener('touchstart', handleStart);
+          canvas.removeEventListener('touchmove', handleMove);
+          canvas.removeEventListener('touchend', handleEnd);
+        }
     };
   }, [isScratchedEnough]);
 
@@ -139,13 +156,17 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
       </CardHeader>
       <CardContent className="space-y-4 flex flex-col items-center">
         <div className="relative w-full max-w-md aspect-video rounded-lg overflow-hidden border-2 border-dashed touch-none">
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-yellow-300 to-orange-400">
-                <Trophy className="w-24 h-24 text-yellow-600" />
-                <p className="text-2xl font-bold text-white mt-2">You're a Winner!</p>
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-yellow-300 to-orange-400 text-white text-center p-4">
+                <Trophy className="w-20 h-20 text-yellow-600 drop-shadow-lg" />
+                <p className="text-2xl font-bold mt-2">You're a Winner!</p>
+                <div className='flex items-center gap-2 mt-4 bg-black/20 p-2 rounded-lg'>
+                  <Medal className="w-8 h-8 text-orange-200" />
+                  <p className='font-semibold'>Math Badge Unlocked!</p>
+                </div>
             </div>
             <canvas
               ref={canvasRef}
-              className="absolute inset-0 w-full h-full cursor-pointer"
+              className="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"
             />
         </div>
         <div className='pt-4'>
