@@ -111,42 +111,44 @@ export default function MathWhizClient() {
   };
 
   const proceedToNextProblem = useCallback(() => {
+    setFeedback(null);
     if (!problemType) return;
     
     const nextProblemNumber = problemNumber + 1;
 
-    if (nextProblemNumber <= PROBLEMS_PER_ROUND) {
-      const showNextProblem = (problem: CurrentProblem) => {
-        setCurrentProblem(problem);
-        setProblemNumber(nextProblemNumber);
-        setPreviousQuestions(prev => [...prev, problem.question]);
-        nextProblemRef.current = null;
-        setIsSecondAttempt(false); 
-      }
+    if (nextProblemNumber > PROBLEMS_PER_ROUND) {
+       setGrade(getGrade(score));
+       setGameState('dashboard');
+       return;
+    }
 
-      if (nextProblemRef.current) {
-        showNextProblem(nextProblemRef.current);
-      } else {
-        setGameState('loading');
-        isFetchingNext.current = true;
-        fetchProblem(problemType, difficulty, [...previousQuestions]).then((problem) => {
-          if (problem) {
-            setGameState('playing');
-            showNextProblem(problem);
-          } else {
-            setGameState('home');
-          }
-          isFetchingNext.current = false;
-        });
-      }
+    const showNextProblem = (problem: CurrentProblem) => {
+      setCurrentProblem(problem);
+      setProblemNumber(nextProblemNumber);
+      setPreviousQuestions(prev => [...prev, problem.question]);
+      nextProblemRef.current = null;
+      setIsSecondAttempt(false); 
+    }
+
+    if (nextProblemRef.current) {
+      showNextProblem(nextProblemRef.current);
     } else {
-      setGrade(getGrade(score));
-      setGameState('dashboard');
+      setGameState('loading');
+      isFetchingNext.current = true;
+      fetchProblem(problemType, difficulty, [...previousQuestions]).then((problem) => {
+        if (problem) {
+          setGameState('playing');
+          showNextProblem(problem);
+        } else {
+          setGameState('home');
+        }
+        isFetchingNext.current = false;
+      });
     }
   }, [problemType, problemNumber, score, difficulty, previousQuestions, fetchProblem]);
 
   const handleAnswerSubmit = (userAnswerStr: string) => {
-    if (!currentProblem || !problemType) return;
+    if (!currentProblem || feedback) return;
 
     const isCorrect = userAnswerStr.trim() === currentProblem.answer.trim();
     
@@ -154,24 +156,17 @@ export default function MathWhizClient() {
       const newScore = score + (isSecondAttempt ? 0 : (100 / PROBLEMS_PER_ROUND));
       setScore(newScore);
       setFeedback({ type: 'correct', message: 'Great job!' });
-      
-      if (showPracticeDialog) {
-        setShowPracticeDialog(false);
-      }
+      setShowPracticeDialog(false);
 
       setTimeout(() => {
-        setFeedback(null);
         proceedToNextProblem();
       }, 1500);
 
     } else { // Incorrect Answer
-      if (isSecondAttempt || showPracticeDialog) {
+      if (isSecondAttempt) {
         setFeedback({ type: 'incorrect', message: `The correct answer was ${currentProblem.answer}` });
-        if (showPracticeDialog) {
-          setShowPracticeDialog(false);
-        }
+        setShowPracticeDialog(false);
         setTimeout(() => {
-          setFeedback(null);
           proceedToNextProblem();
         }, 1500);
       } else {
@@ -184,10 +179,9 @@ export default function MathWhizClient() {
 
   const handleClosePractice = () => {
     setShowPracticeDialog(false);
-    if (currentProblem) {
+    if (currentProblem && !feedback) { // Only show answer if we haven't already
       setFeedback({ type: 'incorrect', message: `The correct answer was ${currentProblem.answer}` });
       setTimeout(() => {
-        setFeedback(null);
         proceedToNextProblem();
       }, 1500);
     }
