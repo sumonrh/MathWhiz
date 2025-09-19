@@ -3,11 +3,13 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { Sparkles } from 'lucide-react';
 
 interface DashboardProps {
   score: number;
   grade: string;
   onPlayAgain: () => void;
+  onStartBonusGame: () => void;
   difficulty: number;
 }
 
@@ -15,6 +17,7 @@ export default function Dashboard({
   score,
   grade,
   onPlayAgain,
+  onStartBonusGame,
   difficulty
 }: DashboardProps) {
 
@@ -39,8 +42,12 @@ export default function Dashboard({
                     <Progress value={score} className="w-full h-4" />
                 </div>
             </CardContent>
-             <CardFooter>
-                <Button onClick={onPlayAgain} className="w-full" size="lg">
+             <CardFooter className="flex-col gap-2">
+                <Button onClick={onStartBonusGame} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" size="lg">
+                    <Sparkles className="mr-2 h-5 w-5 animate-pulse" />
+                    Play Bonus Game!
+                </Button>
+                <Button onClick={onPlayAgain} className="w-full" size="lg" variant="outline">
                     Play Again
                 </Button>
             </CardFooter>

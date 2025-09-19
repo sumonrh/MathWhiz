@@ -8,8 +8,9 @@ import { generateMathProblemAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { PracticeDialog } from '@/components/practice-dialog';
+import BonusGame from '@/components/bonus-game';
 
-export type GameState = 'home' | 'playing' | 'dashboard' | 'loading';
+export type GameState = 'home' | 'playing' | 'dashboard' | 'loading' | 'bonus';
 export type ProblemType = 'number' | 'word';
 
 export interface CurrentProblem {
@@ -101,6 +102,10 @@ export default function MathWhizClient() {
 
   const handlePlayAgain = () => {
     setGameState('home');
+  }
+
+  const handleStartBonusGame = () => {
+    setGameState('bonus');
   }
 
   const handleEndGame = () => {
@@ -233,9 +238,12 @@ export default function MathWhizClient() {
             score={score}
             grade={grade}
             onPlayAgain={handlePlayAgain}
+            onStartBonusGame={handleStartBonusGame}
             difficulty={difficulty}
           />
         );
+      case 'bonus':
+        return <BonusGame onGameEnd={handlePlayAgain} />;
       case 'home':
       default:
         return <HomeScreen onStartGame={handleStartGame} />;
@@ -244,7 +252,7 @@ export default function MathWhizClient() {
 
   return (
     <div className="w-full max-w-2xl mx-auto text-center">
-        {!['playing', 'loading'].includes(gameState) && (
+        {!['playing', 'loading', 'bonus'].includes(gameState) && (
             <>
                 <h1 className="text-5xl md:text-6xl font-bold font-headline text-foreground tracking-tight">Math Whiz</h1>
                 <p className="text-muted-foreground mt-2 mb-8 text-lg">Your fun-filled journey to becoming a math expert!</p>
