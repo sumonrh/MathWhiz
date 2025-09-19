@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
 import type { ProblemType } from '@/components/math-whiz-client';
-import { BookText, Divide, Minus, Plus, Sparkles, X } from 'lucide-react';
+import { BookText, Divide, Globe, Minus, Plus, X } from 'lucide-react';
 import { RainbowIcon } from '@/components/icons';
 
 interface HomeScreenProps {
@@ -22,8 +22,8 @@ export default function HomeScreen({ onStartGame }: HomeScreenProps) {
         <CardTitle className="font-headline text-3xl">Choose Your Challenge</CardTitle>
         <CardDescription>Select a difficulty and problem type to begin.</CardDescription>
         <div className="!mt-4 flex items-center justify-center gap-2 rounded-lg border border-accent/50 bg-accent/20 p-3 text-center text-sm font-medium text-accent-foreground">
-            <Sparkles className="h-5 w-5 flex-shrink-0" />
-            <p>Complete all 10 problems to unlock a fun bonus game!</p>
+            <Globe className="h-5 w-5 flex-shrink-0" />
+            <p>Unlock a game by answering these questions that can help the world.</p>
         </div>
       </CardHeader>
       <CardContent className="space-y-8">
