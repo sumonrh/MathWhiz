@@ -12,7 +12,17 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { CurrentProblem } from '@/components/math-whiz-client';
-import DrawingCanvas from './drawing-canvas';
+import dynamic from 'next/dynamic';
+import { Loader } from 'lucide-react';
+
+const DrawingCanvas = dynamic(() => import('./drawing-canvas'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center h-full min-h-[280px] border rounded-lg bg-muted">
+      <Loader className="h-8 w-8 animate-spin" />
+    </div>
+  ),
+});
 
 interface PracticeDialogProps {
   isOpen: boolean;
