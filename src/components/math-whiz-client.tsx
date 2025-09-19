@@ -11,10 +11,13 @@ import { PracticeDialog } from '@/components/practice-dialog';
 import BonusGame from '@/components/bonus-game';
 import GameSelection from '@/components/game-selection';
 import ScratchGame from '@/components/scratch-game';
+import MemoryGame from './memory-game';
+import TicTacToe from './tic-tac-toe';
+import HangmanGame from './hangman-game';
 
-export type GameState = 'home' | 'playing' | 'dashboard' | 'loading' | 'game-selection' | 'soccer-game' | 'scratch-game';
+export type GameState = 'home' | 'playing' | 'dashboard' | 'loading' | 'game-selection' | 'soccer-game' | 'scratch-game' | 'memory-game' | 'tic-tac-toe' | 'hangman-game';
 export type ProblemType = 'number' | 'word';
-export type GameType = 'soccer' | 'scratch';
+export type GameType = 'soccer' | 'scratch' | 'memory' | 'tictactoe' | 'hangman';
 
 export interface CurrentProblem {
   question: string;
@@ -116,6 +119,12 @@ export default function MathWhizClient() {
       setGameState('soccer-game');
     } else if (game === 'scratch') {
       setGameState('scratch-game');
+    } else if (game === 'memory') {
+        setGameState('memory-game');
+    } else if (game === 'tictactoe') {
+        setGameState('tic-tac-toe');
+    } else if (game === 'hangman') {
+        setGameState('hangman-game');
     }
   }
 
@@ -193,6 +202,10 @@ export default function MathWhizClient() {
     }
   };
 
+  const handleGoToArcade = () => {
+    setGameState('game-selection');
+  }
+
   const handleClosePractice = () => {
     setShowPracticeDialog(false);
     if (currentProblem && !feedback) { // Only show answer if we haven't already
@@ -249,25 +262,31 @@ export default function MathWhizClient() {
             score={score}
             grade={grade}
             onPlayAgain={handlePlayAgain}
-            onStartBonusRound={handleStartBonusRound}
+            onStartBonusRound={handleGoToArcade}
             difficulty={difficulty}
           />
         );
       case 'game-selection':
-        return <GameSelection onGameSelect={handleGameSelect} onBack={handlePlayAgain} />;
+        return <GameSelection onGameSelect={handleGameSelect} onBack={handlePlayAgain} isBonusRound={score >= 60 && problemNumber === PROBLEMS_PER_ROUND} />;
       case 'soccer-game':
-        return <BonusGame onGameEnd={handlePlayAgain} />;
+        return <BonusGame onGameEnd={handleGoToArcade} />;
       case 'scratch-game':
-        return <ScratchGame onGameEnd={handlePlayAgain} />;
+        return <ScratchGame onGameEnd={handleGoToArcade} />;
+      case 'memory-game':
+        return <MemoryGame onGameEnd={handleGoToArcade} />;
+      case 'tic-tac-toe':
+        return <TicTacToe onGameEnd={handleGoToArcade} />;
+      case 'hangman-game':
+        return <HangmanGame onGameEnd={handleGoToArcade} />;
       case 'home':
       default:
-        return <HomeScreen onStartGame={handleStartGame} />;
+        return <HomeScreen onStartGame={handleStartGame} onGoToArcade={handleGoToArcade} />;
     }
   };
 
   return (
     <div className="w-full max-w-2xl mx-auto text-center">
-        {!['playing', 'loading', 'soccer-game', 'scratch-game', 'game-selection'].includes(gameState) && (
+        {!['playing', 'loading', 'soccer-game', 'scratch-game', 'game-selection', 'memory-game', 'tic-tac-toe', 'hangman-game'].includes(gameState) && (
             <>
                 <h1 className="text-5xl md:text-6xl font-bold font-headline text-foreground tracking-tight">Math Whiz</h1>
                 <p className="text-muted-foreground mt-2 mb-8 text-lg">Your fun-filled journey to becoming a math expert!</p>

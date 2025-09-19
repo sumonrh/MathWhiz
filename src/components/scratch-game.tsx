@@ -17,6 +17,7 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
   const isDrawing = useRef(false);
   const [BadgeIcon, setBadgeIcon] = useState<React.ElementType | null>(null);
   const [isWinner, setIsWinner] = useState(false);
+  const [key, setKey] = useState(Math.random());
 
   const SCRATCH_RADIUS = 30;
   const SCRATCH_THRESHOLD = 70;
@@ -29,7 +30,7 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
       const randomIndex = Math.floor(Math.random() * badgeIcons.length);
       setBadgeIcon(() => badgeIcons[randomIndex]);
     }
-  }, []);
+  }, [key]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -160,13 +161,18 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
           canvas.removeEventListener('touchend', handleEnd);
         }
     };
-  }, [isScratchedEnough]);
+  }, [key, isScratchedEnough]);
+
+  const handlePlayAgain = () => {
+    setIsScratchedEnough(false);
+    setKey(Math.random());
+  };
 
 
   return (
     <Card className="w-full shadow-lg border-2 border-primary/20 animate-in fade-in-50">
       <CardHeader>
-        <CardTitle className="font-headline text-3xl">Bonus Game: Scratch to Win!</CardTitle>
+        <CardTitle className="font-headline text-3xl">Scratch to Win!</CardTitle>
         <CardDescription>Use your mouse or finger to scratch off the card and reveal what's underneath.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 flex flex-col items-center">
@@ -187,12 +193,16 @@ const ScratchGame = ({ onGameEnd }: ScratchGameProps) => {
                 </div>
             )}
             <canvas
+              key={key}
               ref={canvasRef}
               className="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"
             />
         </div>
-        <div className='pt-4'>
-            <Button onClick={onGameEnd} disabled={!isScratchedEnough}>Back to Home</Button>
+        <div className='pt-4 flex gap-4'>
+             {isScratchedEnough && (
+                <Button onClick={handlePlayAgain} variant="secondary">Play Again</Button>
+             )}
+            <Button onClick={onGameEnd}>Back to Arcade</Button>
         </div>
       </CardContent>
     </Card>

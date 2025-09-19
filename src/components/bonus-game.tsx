@@ -4,7 +4,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { SoccerBallIcon } from '@/components/icons';
-import { cn } from '@/lib/utils';
 import { Trophy } from 'lucide-react';
 
 const GAME_DURATION = 15; // seconds
@@ -71,7 +70,7 @@ export default function BonusGame({ onGameEnd }: BonusGameProps) {
   return (
     <Card className="w-full shadow-lg border-2 border-primary/20 animate-in fade-in-50">
       <CardHeader>
-        <CardTitle className="font-headline text-3xl">Bonus Game: Catch the Ball!</CardTitle>
+        <CardTitle className="font-headline text-3xl">Catch the Ball!</CardTitle>
         <CardDescription>Click the soccer ball as many times as you can in {GAME_DURATION} seconds.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -103,7 +102,7 @@ export default function BonusGame({ onGameEnd }: BonusGameProps) {
                 <p className='text-muted-foreground'>points</p>
                 <div className='flex gap-4 mt-6'>
                     <Button onClick={startGame} variant="secondary">Play Again</Button>
-                    <Button onClick={onGameEnd}>Back to Home</Button>
+                    <Button onClick={onGameEnd}>Back to Arcade</Button>
                 </div>
             </div>
           )}

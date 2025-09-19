@@ -2,18 +2,19 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
 import type { ProblemType } from '@/components/math-whiz-client';
-import { BookText, Divide, Globe, Minus, Plus, Sparkles, X } from 'lucide-react';
+import { BookText, Divide, Gamepad2, Minus, Plus, Sparkles, X } from 'lucide-react';
 import { RainbowIcon } from '@/components/icons';
 
 interface HomeScreenProps {
   onStartGame: (problemType: ProblemType, difficulty: number) => void;
+  onGoToArcade: () => void;
 }
 
-export default function HomeScreen({ onStartGame }: HomeScreenProps) {
+export default function HomeScreen({ onStartGame, onGoToArcade }: HomeScreenProps) {
   const [difficulty, setDifficulty] = useState(5);
 
   return (
@@ -69,6 +70,12 @@ export default function HomeScreen({ onStartGame }: HomeScreenProps) {
             </Button>
         </div>
       </CardContent>
+      <CardFooter className="flex-col gap-2">
+        <Button onClick={onGoToArcade} className="w-full" size="lg" variant="outline">
+          <Gamepad2 className="mr-2 h-5 w-5" />
+          Game Arcade
+        </Button>
+      </CardFooter>
     </Card>
   );
 }
