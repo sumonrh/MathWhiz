@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
+import { MusicProvider } from '@/context/music-context';
 
 export const metadata: Metadata = {
   title: 'Math Whiz',
@@ -21,8 +22,10 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn('font-sans antialiased')}>
-        {children}
-        <Toaster />
+        <MusicProvider>
+          {children}
+          <Toaster />
+        </MusicProvider>
       </body>
     </html>
   );
