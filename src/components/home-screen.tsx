@@ -50,21 +50,21 @@ export default function HomeScreen({ onStartGame }: HomeScreenProps) {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Button
-                className="w-full text-lg"
+                className="w-full text-lg h-auto py-4 flex-col"
                 size="lg"
                 onClick={() => onStartGame('number', difficulty)}
             >
-                <div className='flex gap-2'>
+                <div className='flex gap-2 mb-2'>
                     <Plus /> <Minus /> <X /> <Divide />
                 </div>
                  Number Problems
             </Button>
             <Button
-                className="w-full text-lg"
+                className="w-full text-lg h-auto py-4 flex-col"
                 size="lg"
                 onClick={() => onStartGame('word', difficulty)}
             >
-                 <BookText />
+                 <BookText className='mb-2' />
                  Word Problems
             </Button>
         </div>
