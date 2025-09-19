@@ -16,24 +16,33 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   // Initialize audio on the client side
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      audioRef.current = new Audio('/background-music.mp3');
-      audioRef.current.loop = true;
+      if (!audioRef.current) {
+        audioRef.current = new Audio('/background-music.mp3');
+        audioRef.current.loop = true;
+      }
     }
   }, []);
 
   const togglePlay = useCallback(() => {
     if (!audioRef.current) return;
 
-    if (isPlaying) {
-      audioRef.current.pause();
-    } else {
-      audioRef.current.play().catch(error => {
-        // This catch block is important for browsers that have strict autoplay policies.
-        console.error("Audio play failed:", error);
-      });
-    }
-    setIsPlaying(prev => !prev);
-  }, [isPlaying]);
+    const audio = audioRef.current;
+    
+    setIsPlaying(prevIsPlaying => {
+        const newIsPlaying = !prevIsPlaying;
+        if (newIsPlaying) {
+            audio.play().catch(error => {
+                console.error("Audio play failed. A user interaction is likely required.", error);
+                // If play fails, we should probably revert the state.
+                return false;
+            });
+        } else {
+            audio.pause();
+        }
+        return newIsPlaying;
+    });
+
+  }, []);
 
   return (
     <MusicContext.Provider value={{ isPlaying, togglePlay }}>
