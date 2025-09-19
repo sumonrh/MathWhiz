@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
 import type { ProblemType } from '@/components/math-whiz-client';
-import { Divide, Minus, Plus, X } from 'lucide-react';
+import { BookText, Divide, Minus, Plus, X } from 'lucide-react';
 
 interface HomeScreenProps {
   onStartGame: (problemType: ProblemType, difficulty: number) => void;
@@ -56,6 +56,7 @@ export default function HomeScreen({ onStartGame }: HomeScreenProps) {
                 size="lg"
                 onClick={() => onStartGame('word', difficulty)}
             >
+                 <BookText />
                  Word Problems
             </Button>
         </div>
