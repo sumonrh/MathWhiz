@@ -40,16 +40,14 @@ export function PracticeDialog({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (answer.trim()) {
-      onAnswerSubmit(answer);
-    }
+    submit();
   };
 
-  const handleDoubleClick = () => {
+  const submit = () => {
     if (answer.trim()) {
       onAnswerSubmit(answer);
     }
-  };
+  }
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -74,7 +72,7 @@ export function PracticeDialog({
                 placeholder="Your new answer"
                 className="text-xl h-14 text-center"
               />
-              <Button type="submit" size="lg" onDoubleClick={handleDoubleClick}>
+              <Button type="button" size="lg" onClick={submit} onDoubleClick={submit}>
                 Submit Second Try
               </Button>
             </form>
