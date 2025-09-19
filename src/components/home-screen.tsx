@@ -6,7 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
 import type { ProblemType } from '@/components/math-whiz-client';
-import { BookText, Divide, Minus, Plus, RainbowIcon, X } from 'lucide-react';
+import { BookText, Divide, Minus, Plus, X } from 'lucide-react';
+import { RainbowIcon } from '@/components/icons';
 
 interface HomeScreenProps {
   onStartGame: (problemType: ProblemType, difficulty: number) => void;
@@ -25,7 +26,7 @@ export default function HomeScreen({ onStartGame }: HomeScreenProps) {
         <div className="space-y-4 pt-4">
             <div className="flex justify-between items-center">
                  <div className="flex items-center gap-2">
-                    <RainbowIcon className="h-6 w-6" />
+                    <RainbowIcon />
                     <Label htmlFor="difficulty-slider" className="text-lg">Difficulty</Label>
                  </div>
                  <span className="text-lg font-bold text-primary w-8 h-8 rounded-full border-2 border-primary flex items-center justify-center">{difficulty}</span>
