@@ -57,21 +57,24 @@ export default function MathWhizClient() {
       if (!sessionTimerRef.current) {
         setSessionTimeLeft(sessionTimeLimit * 60);
       }
+
       sessionTimerRef.current = setInterval(() => {
         setSessionTimeLeft(prev => {
           if (prev <= 1) {
-            clearInterval(sessionTimerRef.current);
+            clearInterval(sessionTimerRef.current!);
             setGameState('time-up');
             return 0;
           }
           return prev - 1;
         });
       }, 1000);
-    } else if (sessionTimeLimit === 0) {
-      clearInterval(sessionTimerRef.current);
-    }
+    } 
 
-    return () => clearInterval(sessionTimerRef.current);
+    return () => {
+        if(sessionTimerRef.current) {
+            clearInterval(sessionTimerRef.current);
+        }
+    };
   }, [sessionTimeLimit, gameState]);
 
   const handleTimeUpReset = () => {
