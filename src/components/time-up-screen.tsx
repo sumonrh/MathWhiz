@@ -20,7 +20,7 @@ export default function TimeUpScreen({ onTimerEnd }: TimeUpScreenProps) {
         }
 
         const timer = setInterval(() => {
-            setTimeLeft(prevTime => prevTime - 1);
+            setTimeLeft(prevTime => (prevTime > 0 ? prevTime - 1 : 0));
         }, 1000);
 
         return () => clearInterval(timer);
