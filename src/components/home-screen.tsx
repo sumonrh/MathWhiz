@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
 import type { ProblemType } from '@/components/math-whiz-client';
-import { BookText, Divide, Gamepad2, Minus, Plus, Sparkles, X } from 'lucide-react';
+import { BookText, Divide, Gamepad2, Minus, Plus, Sparkles, X, Clock } from 'lucide-react';
 import { RainbowIcon } from '@/components/icons';
 import ParentalControls from './parental-controls';
 
@@ -15,9 +15,10 @@ interface HomeScreenProps {
   onGoToArcade: (difficulty: number) => void;
   onSetTimer: (minutes: number) => void;
   sessionTimeLeft: number;
+  arcadeTimeAvailable: number;
 }
 
-export default function HomeScreen({ onStartGame, onGoToArcade, onSetTimer, sessionTimeLeft }: HomeScreenProps) {
+export default function HomeScreen({ onStartGame, onGoToArcade, onSetTimer, sessionTimeLeft, arcadeTimeAvailable }: HomeScreenProps) {
   const [difficulty, setDifficulty] = useState(5);
 
   const formatTime = (seconds: number) => {
@@ -31,14 +32,25 @@ export default function HomeScreen({ onStartGame, onGoToArcade, onSetTimer, sess
       <CardHeader>
         <CardTitle className="font-headline text-3xl">Choose Your Challenge</CardTitle>
         <CardDescription>Select a difficulty and problem type to begin.</CardDescription>
-        {sessionTimeLeft > 0 && (
-          <div className="!mt-4 text-center text-primary-foreground bg-primary/80 p-3 rounded-lg border border-primary/30">
-            <p className="font-bold">Time Remaining: {formatTime(sessionTimeLeft)}</p>
-          </div>
-        )}
+        
+        <div className='grid grid-cols-2 gap-4 !mt-4'>
+            {sessionTimeLeft > 0 && (
+            <div className="text-center text-primary-foreground bg-primary/80 p-3 rounded-lg border border-primary/30">
+                <p className="font-bold text-sm">Session Time</p>
+                <p className="font-mono">{formatTime(sessionTimeLeft)}</p>
+            </div>
+            )}
+            {arcadeTimeAvailable > 0 && (
+                 <div className="text-center text-green-800 dark:text-green-200 bg-green-500/20 p-3 rounded-lg border border-green-500/30">
+                    <p className="font-bold text-sm">Arcade Time</p>
+                    <p className="font-mono">{formatTime(arcadeTimeAvailable)}</p>
+                </div>
+            )}
+        </div>
+
         <div className="!mt-4 text-center text-accent-foreground bg-accent/20 p-3 rounded-lg border border-accent/30 flex items-center justify-center gap-2">
             <Sparkles className="h-5 w-5 text-accent" />
-            <p className="font-medium">If you do all 10 math questions you get to play a game</p>
+            <p className="font-medium">Score 60+ in a math round to unlock bonus games!</p>
         </div>
       </CardHeader>
       <CardContent className="space-y-8">

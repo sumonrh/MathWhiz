@@ -53,11 +53,11 @@ export default function Dashboard({
                 ) : (
                     <div className="text-center w-full bg-muted p-4 rounded-lg">
                         <Lock className="mx-auto h-6 w-6 text-muted-foreground" />
-                        <p className="font-semibold mt-2">Try again and get a score of 60% or more to play the game.</p>
+                        <p className="font-semibold mt-2">Score 60% or higher to unlock bonus games.</p>
                     </div>
                 )}
                 <Button onClick={onPlayAgain} className="w-full" size="lg" variant="outline">
-                    Play Again
+                    Play Another Round
                 </Button>
             </CardFooter>
         </Card>

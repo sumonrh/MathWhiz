@@ -27,6 +27,7 @@ export interface CurrentProblem {
 }
 
 const PROBLEMS_PER_ROUND = 10;
+const ARCADE_TIME_PER_CORRECT_ANSWER = 2 * 60; // 2 minutes in seconds
 
 export default function MathWhizClient() {
   const [gameState, setGameState] = useState<GameState>('home');
@@ -49,38 +50,73 @@ export default function MathWhizClient() {
   const [sessionTimeLeft, setSessionTimeLeft] = useState(0); // in seconds
   const sessionTimerRef = useRef<NodeJS.Timeout>();
 
+  const [arcadeTimeAvailable, setArcadeTimeAvailable] = useState(0); // in seconds
+  const arcadeTimerRef = useRef<NodeJS.Timeout>();
+
   const nextProblemRef = useRef<CurrentProblem | null>(null);
   const isFetchingNext = useRef(false);
 
   useEffect(() => {
     if (sessionTimeLimit > 0 && gameState !== 'time-up') {
-      if (sessionTimeLeft === 0) { // Only set initial time if it's not already running
+      if (sessionTimeLeft <= 0) { 
         setSessionTimeLeft(sessionTimeLimit * 60);
       }
 
-      sessionTimerRef.current = setInterval(() => {
-        setSessionTimeLeft(prev => {
-          if (prev <= 1) {
-            clearInterval(sessionTimerRef.current!);
-            sessionTimerRef.current = undefined;
-            setGameState('time-up');
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    } else if (sessionTimerRef.current) {
+      if (!sessionTimerRef.current) {
+        sessionTimerRef.current = setInterval(() => {
+          setSessionTimeLeft(prev => {
+            if (prev <= 1) {
+              clearInterval(sessionTimerRef.current!);
+              sessionTimerRef.current = undefined;
+              setGameState('time-up');
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+      }
+    } else if (sessionTimerRef.current && sessionTimeLimit === 0) {
         clearInterval(sessionTimerRef.current);
         sessionTimerRef.current = undefined;
     }
-
+    
     return () => {
-        if(sessionTimerRef.current) {
+        if (sessionTimerRef.current) {
             clearInterval(sessionTimerRef.current);
             sessionTimerRef.current = undefined;
         }
     };
-  }, [sessionTimeLimit, gameState]);
+  }, [sessionTimeLimit, gameState, sessionTimeLeft]);
+
+
+  useEffect(() => {
+    const isArcadeState = ['game-selection', 'soccer-game', 'scratch-game', 'memory-game', 'tic-tac-toe', 'hangman-game'].includes(gameState);
+    if (isArcadeState && arcadeTimeAvailable > 0 && !arcadeTimerRef.current) {
+        arcadeTimerRef.current = setInterval(() => {
+            setArcadeTimeAvailable(prev => {
+                if (prev <= 1) {
+                    clearInterval(arcadeTimerRef.current!);
+                    arcadeTimerRef.current = undefined;
+                    toast({ title: "Arcade Time Over!", description: "Earn more time by solving math problems." });
+                    setGameState('home');
+                    return 0;
+                }
+                return prev - 1;
+            });
+        }, 1000);
+    } else if ((!isArcadeState || arcadeTimeAvailable <= 0) && arcadeTimerRef.current) {
+        clearInterval(arcadeTimerRef.current);
+        arcadeTimerRef.current = undefined;
+    }
+
+    return () => {
+        if (arcadeTimerRef.current) {
+            clearInterval(arcadeTimerRef.current);
+            arcadeTimerRef.current = undefined;
+        }
+    }
+  }, [gameState, arcadeTimeAvailable, toast]);
+
 
   const handleTimeUpReset = () => {
     setSessionTimeLimit(0);
@@ -219,10 +255,19 @@ export default function MathWhizClient() {
     const isCorrect = userAnswerStr.trim() === currentProblem.answer.trim();
     
     if (isCorrect) {
-      const newScore = score + (isSecondAttempt ? 0 : (100 / PROBLEMS_PER_ROUND));
+      const isFirstAttempt = !isSecondAttempt;
+      const newScore = score + (isFirstAttempt ? (100 / PROBLEMS_PER_ROUND) : 0);
       setScore(newScore);
       setFeedback({ type: 'correct', message: 'Great job!' });
       setShowPracticeDialog(false);
+      
+      if (isFirstAttempt) {
+        setArcadeTimeAvailable(prev => prev + ARCADE_TIME_PER_CORRECT_ANSWER);
+        toast({
+          title: "+2 minutes of Arcade Time!",
+          description: "You've earned more play time."
+        })
+      }
 
       setTimeout(() => {
         proceedToNextProblem();
@@ -244,6 +289,14 @@ export default function MathWhizClient() {
   };
 
   const handleGoToArcade = (challengeDifficulty: number) => {
+    if (arcadeTimeAvailable <= 0) {
+      toast({
+        variant: 'destructive',
+        title: "No Arcade Time!",
+        description: "Answer math questions correctly to earn time in the arcade."
+      });
+      return;
+    }
     setIsChallengeLoading(true);
     setShowChallengeDialog(true);
     fetchProblem('word', challengeDifficulty, []).then((problem) => {
@@ -326,7 +379,7 @@ export default function MathWhizClient() {
             score={score}
             grade={grade}
             onPlayAgain={handlePlayAgain}
-            onStartBonusRound={() => handleGoToArcade(difficulty)}
+            onStartBonusRound={() => setGameState('game-selection')}
             difficulty={difficulty}
           />
         );
@@ -344,7 +397,7 @@ export default function MathWhizClient() {
         return <HangmanGame onGameEnd={() => setGameState('game-selection')} />;
       case 'home':
       default:
-        return <HomeScreen onStartGame={handleStartGame} onGoToArcade={handleGoToArcade} onSetTimer={setSessionTimeLimit} sessionTimeLeft={sessionTimeLeft} />;
+        return <HomeScreen onStartGame={handleStartGame} onGoToArcade={handleGoToArcade} onSetTimer={setSessionTimeLimit} sessionTimeLeft={sessionTimeLeft} arcadeTimeAvailable={arcadeTimeAvailable} />;
     }
   };
 
