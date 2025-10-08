@@ -48,78 +48,57 @@ export default function MathWhizClient() {
 
   const [sessionTimeLimit, setSessionTimeLimit] = useState(0); // in minutes
   const [sessionTimeLeft, setSessionTimeLeft] = useState(0); // in seconds
-  const [isSessionTimerActive, setIsSessionTimerActive] = useState(false);
-
+  
   const [arcadeTimeAvailable, setArcadeTimeAvailable] = useState(0); // in seconds
-  const [isArcadeTimerActive, setIsArcadeTimerActive] = useState(false);
-
+  
   const nextProblemRef = useRef<CurrentProblem | null>(null);
   const isFetchingNext = useRef(false);
 
-  // Effect for Parental Control Session Timer
-  useEffect(() => {
-    if (sessionTimeLimit > 0 && !isSessionTimerActive) {
-      setSessionTimeLeft(sessionTimeLimit * 60);
-      setIsSessionTimerActive(true);
-    }
-    if (sessionTimeLimit === 0 && isSessionTimerActive) {
-      setSessionTimeLeft(0);
-      setIsSessionTimerActive(false);
-    }
-  }, [sessionTimeLimit, isSessionTimerActive]);
-
-  useEffect(() => {
-    if (!isSessionTimerActive || gameState === 'time-up') return;
-
-    if (sessionTimeLeft <= 0 && isSessionTimerActive) {
-      setGameState('time-up');
-      setIsSessionTimerActive(false);
-      return;
-    }
-
-    const timerId = setInterval(() => {
-      setSessionTimeLeft(prev => prev - 1);
-    }, 1000);
-
-    return () => clearInterval(timerId);
-  }, [isSessionTimerActive, sessionTimeLeft, gameState]);
-
-
-  // Effect for Arcade Game Timer
   const isArcadeState = ['game-selection', 'soccer-game', 'scratch-game', 'memory-game', 'tic-tac-toe', 'hangman-game'].includes(gameState);
 
+  // Consolidated Timer Effect
   useEffect(() => {
-      if(isArcadeState && arcadeTimeAvailable > 0 && !isArcadeTimerActive) {
-        setIsArcadeTimerActive(true);
-      }
-      
-      if (!isArcadeState && isArcadeTimerActive) {
-        setIsArcadeTimerActive(false);
-      }
-  }, [isArcadeState, arcadeTimeAvailable, isArcadeTimerActive]);
+    if (sessionTimeLimit > 0 && sessionTimeLeft === 0 && gameState !== 'time-up') {
+        setSessionTimeLeft(sessionTimeLimit * 60);
+    }
 
-  useEffect(() => {
-    if (!isArcadeTimerActive) return;
+    const isSessionTimerActive = sessionTimeLimit > 0 && gameState !== 'time-up';
+    const isArcadeTimerActive = arcadeTimeAvailable > 0 && isArcadeState;
 
-    if (arcadeTimeAvailable <= 0) {
-      toast({ title: "Arcade Time Over!", description: "Earn more time by solving math problems." });
-      setGameState('home');
-      setIsArcadeTimerActive(false);
+    if (!isSessionTimerActive && !isArcadeTimerActive) {
       return;
     }
-    
+
     const timerId = setInterval(() => {
-      setArcadeTimeAvailable(prev => prev - 1);
+      if (isSessionTimerActive) {
+        setSessionTimeLeft(prev => {
+          if (prev <= 1) {
+            setGameState('time-up');
+            return 0;
+          }
+          return prev - 1;
+        });
+      }
+      if (isArcadeTimerActive) {
+        setArcadeTimeAvailable(prev => {
+            if(prev <= 1) {
+                toast({ title: "Arcade Time Over!", description: "Earn more time by solving math problems." });
+                setGameState('home');
+                return 0;
+            }
+            return prev - 1;
+        });
+      }
     }, 1000);
 
     return () => clearInterval(timerId);
-  }, [isArcadeTimerActive, arcadeTimeAvailable, toast]);
+
+  }, [sessionTimeLimit, arcadeTimeAvailable, gameState, isArcadeState, sessionTimeLeft, toast]);
 
 
   const handleTimeUpReset = () => {
     setSessionTimeLimit(0);
     setSessionTimeLeft(0);
-    setIsSessionTimerActive(false);
     setGameState('home');
   }
 
@@ -405,6 +384,7 @@ export default function MathWhizClient() {
         {!['playing', 'loading', 'soccer-game', 'scratch-game', 'game-selection', 'memory-game', 'tic-tac-toe', 'hangman-game', 'time-up'].includes(gameState) && (
             <>
                 <h1 className="text-5xl md:text-6xl font-bold font-headline text-foreground tracking-tight">Math Whiz</h1>
+                <p className="inline-block bg-accent/20 text-accent-foreground/80 font-semibold px-4 py-1 rounded-full my-2 text-lg">Hi!</p>
                 <p className="text-muted-foreground mt-2 mb-8 text-lg">Your fun-filled journey to becoming a math expert!</p>
             </>
         )}
