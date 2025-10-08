@@ -54,7 +54,7 @@ export default function MathWhizClient() {
 
   useEffect(() => {
     if (sessionTimeLimit > 0 && gameState !== 'time-up') {
-      if (!sessionTimerRef.current) {
+      if (sessionTimeLeft === 0) { // Only set initial time if it's not already running
         setSessionTimeLeft(sessionTimeLimit * 60);
       }
 
@@ -62,23 +62,29 @@ export default function MathWhizClient() {
         setSessionTimeLeft(prev => {
           if (prev <= 1) {
             clearInterval(sessionTimerRef.current!);
+            sessionTimerRef.current = undefined;
             setGameState('time-up');
             return 0;
           }
           return prev - 1;
         });
       }, 1000);
-    } 
+    } else if (sessionTimerRef.current) {
+        clearInterval(sessionTimerRef.current);
+        sessionTimerRef.current = undefined;
+    }
 
     return () => {
         if(sessionTimerRef.current) {
             clearInterval(sessionTimerRef.current);
+            sessionTimerRef.current = undefined;
         }
     };
   }, [sessionTimeLimit, gameState]);
 
   const handleTimeUpReset = () => {
     setSessionTimeLimit(0);
+    setSessionTimeLeft(0);
     setGameState('home');
   }
 
