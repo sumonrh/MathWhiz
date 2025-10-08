@@ -48,7 +48,7 @@ export default function MathWhizClient() {
 
   const [sessionTimeLimit, setSessionTimeLimit] = useState(0); // in minutes
   const [sessionTimeLeft, setSessionTimeLeft] = useState(0); // in seconds
-  const sessionTimerRef = useRef<NodeJS.Timeout>();
+  const [isSessionTimerActive, setIsSessionTimerActive] = useState(false);
 
   const [arcadeTimeAvailable, setArcadeTimeAvailable] = useState(0); // in seconds
   const arcadeTimerRef = useRef<NodeJS.Timeout>();
@@ -56,36 +56,36 @@ export default function MathWhizClient() {
   const nextProblemRef = useRef<CurrentProblem | null>(null);
   const isFetchingNext = useRef(false);
 
+  // Effect for Parental Control Session Timer
   useEffect(() => {
-    if (sessionTimeLimit > 0 && gameState !== 'time-up') {
-      if (sessionTimeLeft <= 0) { 
-        setSessionTimeLeft(sessionTimeLimit * 60);
-      }
-
-      sessionTimerRef.current = setInterval(() => {
-        setSessionTimeLeft(prev => {
-          if (prev <= 1) {
-            clearInterval(sessionTimerRef.current!);
-            setGameState('time-up');
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    } else {
-        if (sessionTimerRef.current) {
-            clearInterval(sessionTimerRef.current);
-        }
+    if (sessionTimeLimit > 0 && !isSessionTimerActive) {
+      setSessionTimeLeft(sessionTimeLimit * 60);
+      setIsSessionTimerActive(true);
     }
-    
-    return () => {
-        if (sessionTimerRef.current) {
-            clearInterval(sessionTimerRef.current);
-        }
-    };
-  }, [sessionTimeLimit, gameState]);
+    if (sessionTimeLimit === 0 && isSessionTimerActive) {
+      setSessionTimeLeft(0);
+      setIsSessionTimerActive(false);
+    }
+  }, [sessionTimeLimit, isSessionTimerActive]);
+
+  useEffect(() => {
+    if (!isSessionTimerActive || gameState === 'time-up') return;
+
+    if (sessionTimeLeft <= 0) {
+      setGameState('time-up');
+      setIsSessionTimerActive(false);
+      return;
+    }
+
+    const timerId = setInterval(() => {
+      setSessionTimeLeft(prev => prev - 1);
+    }, 1000);
+
+    return () => clearInterval(timerId);
+  }, [isSessionTimerActive, sessionTimeLeft, gameState]);
 
 
+  // Effect for Arcade Game Timer
   useEffect(() => {
     const isArcadeState = ['game-selection', 'soccer-game', 'scratch-game', 'memory-game', 'tic-tac-toe', 'hangman-game'].includes(gameState);
     if (isArcadeState && arcadeTimeAvailable > 0 && !arcadeTimerRef.current) {
@@ -112,12 +112,13 @@ export default function MathWhizClient() {
             arcadeTimerRef.current = undefined;
         }
     }
-  }, [gameState, arcadeTimeAvailable, toast]);
+  }, [gameState, toast]);
 
 
   const handleTimeUpReset = () => {
     setSessionTimeLimit(0);
     setSessionTimeLeft(0);
+    setIsSessionTimerActive(false);
     setGameState('home');
   }
 
