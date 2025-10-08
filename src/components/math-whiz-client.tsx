@@ -75,7 +75,7 @@ export default function MathWhizClient() {
           });
         }, 1000);
       }
-    } else if (sessionTimerRef.current && sessionTimeLimit === 0) {
+    } else if (sessionTimerRef.current && (sessionTimeLimit === 0 || gameState === 'time-up')) {
         clearInterval(sessionTimerRef.current);
         sessionTimerRef.current = undefined;
     }
@@ -115,7 +115,7 @@ export default function MathWhizClient() {
             arcadeTimerRef.current = undefined;
         }
     }
-  }, [gameState, arcadeTimeAvailable, toast]);
+  }, [gameState, toast]);
 
 
   const handleTimeUpReset = () => {
