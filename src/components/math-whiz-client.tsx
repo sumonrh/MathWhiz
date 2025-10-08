@@ -115,7 +115,7 @@ export default function MathWhizClient() {
             arcadeTimerRef.current = undefined;
         }
     }
-  }, [gameState, toast]);
+  }, [gameState, arcadeTimeAvailable, toast]);
 
 
   const handleTimeUpReset = () => {
