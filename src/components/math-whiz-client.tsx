@@ -51,7 +51,7 @@ export default function MathWhizClient() {
   const [isSessionTimerActive, setIsSessionTimerActive] = useState(false);
 
   const [arcadeTimeAvailable, setArcadeTimeAvailable] = useState(0); // in seconds
-  const arcadeTimerRef = useRef<NodeJS.Timeout>();
+  const [isArcadeTimerActive, setIsArcadeTimerActive] = useState(false);
 
   const nextProblemRef = useRef<CurrentProblem | null>(null);
   const isFetchingNext = useRef(false);
@@ -71,7 +71,7 @@ export default function MathWhizClient() {
   useEffect(() => {
     if (!isSessionTimerActive || gameState === 'time-up') return;
 
-    if (sessionTimeLeft <= 0) {
+    if (sessionTimeLeft <= 0 && isSessionTimerActive) {
       setGameState('time-up');
       setIsSessionTimerActive(false);
       return;
@@ -86,33 +86,34 @@ export default function MathWhizClient() {
 
 
   // Effect for Arcade Game Timer
-  useEffect(() => {
-    const isArcadeState = ['game-selection', 'soccer-game', 'scratch-game', 'memory-game', 'tic-tac-toe', 'hangman-game'].includes(gameState);
-    if (isArcadeState && arcadeTimeAvailable > 0 && !arcadeTimerRef.current) {
-        arcadeTimerRef.current = setInterval(() => {
-            setArcadeTimeAvailable(prev => {
-                if (prev <= 1) {
-                    clearInterval(arcadeTimerRef.current!);
-                    arcadeTimerRef.current = undefined;
-                    toast({ title: "Arcade Time Over!", description: "Earn more time by solving math problems." });
-                    setGameState('home');
-                    return 0;
-                }
-                return prev - 1;
-            });
-        }, 1000);
-    } else if ((!isArcadeState || arcadeTimeAvailable <= 0) && arcadeTimerRef.current) {
-        clearInterval(arcadeTimerRef.current);
-        arcadeTimerRef.current = undefined;
-    }
+  const isArcadeState = ['game-selection', 'soccer-game', 'scratch-game', 'memory-game', 'tic-tac-toe', 'hangman-game'].includes(gameState);
 
-    return () => {
-        if (arcadeTimerRef.current) {
-            clearInterval(arcadeTimerRef.current);
-            arcadeTimerRef.current = undefined;
-        }
+  useEffect(() => {
+      if(isArcadeState && arcadeTimeAvailable > 0 && !isArcadeTimerActive) {
+        setIsArcadeTimerActive(true);
+      }
+      
+      if (!isArcadeState && isArcadeTimerActive) {
+        setIsArcadeTimerActive(false);
+      }
+  }, [isArcadeState, arcadeTimeAvailable, isArcadeTimerActive]);
+
+  useEffect(() => {
+    if (!isArcadeTimerActive) return;
+
+    if (arcadeTimeAvailable <= 0) {
+      toast({ title: "Arcade Time Over!", description: "Earn more time by solving math problems." });
+      setGameState('home');
+      setIsArcadeTimerActive(false);
+      return;
     }
-  }, [gameState, toast]);
+    
+    const timerId = setInterval(() => {
+      setArcadeTimeAvailable(prev => prev - 1);
+    }, 1000);
+
+    return () => clearInterval(timerId);
+  }, [isArcadeTimerActive, arcadeTimeAvailable, toast]);
 
 
   const handleTimeUpReset = () => {
