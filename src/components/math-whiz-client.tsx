@@ -62,31 +62,28 @@ export default function MathWhizClient() {
         setSessionTimeLeft(sessionTimeLimit * 60);
       }
 
-      if (!sessionTimerRef.current) {
-        sessionTimerRef.current = setInterval(() => {
-          setSessionTimeLeft(prev => {
-            if (prev <= 1) {
-              clearInterval(sessionTimerRef.current!);
-              sessionTimerRef.current = undefined;
-              setGameState('time-up');
-              return 0;
-            }
-            return prev - 1;
-          });
-        }, 1000);
-      }
-    } else if (sessionTimerRef.current && (sessionTimeLimit === 0 || gameState === 'time-up')) {
-        clearInterval(sessionTimerRef.current);
-        sessionTimerRef.current = undefined;
+      sessionTimerRef.current = setInterval(() => {
+        setSessionTimeLeft(prev => {
+          if (prev <= 1) {
+            clearInterval(sessionTimerRef.current!);
+            setGameState('time-up');
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    } else {
+        if (sessionTimerRef.current) {
+            clearInterval(sessionTimerRef.current);
+        }
     }
     
     return () => {
         if (sessionTimerRef.current) {
             clearInterval(sessionTimerRef.current);
-            sessionTimerRef.current = undefined;
         }
     };
-  }, [sessionTimeLimit, gameState, sessionTimeLeft]);
+  }, [sessionTimeLimit, gameState]);
 
 
   useEffect(() => {
