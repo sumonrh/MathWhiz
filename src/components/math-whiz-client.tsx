@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
@@ -6,7 +7,7 @@ import ProblemScreen from '@/components/problem-screen';
 import Dashboard from '@/components/dashboard';
 import { generateMathProblemAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Sparkles } from 'lucide-react';
 import { PracticeDialog } from '@/components/practice-dialog';
 import BonusGame from '@/components/bonus-game';
 import GameSelection from '@/components/game-selection';
@@ -48,7 +49,6 @@ export default function MathWhizClient() {
 
   const [sessionTimeLimit, setSessionTimeLimit] = useState(0); // in minutes
   const [sessionTimeLeft, setSessionTimeLeft] = useState(0); // in seconds
-  
   const [arcadeTimeAvailable, setArcadeTimeAvailable] = useState(0); // in seconds
   
   const nextProblemRef = useRef<CurrentProblem | null>(null);
@@ -58,10 +58,6 @@ export default function MathWhizClient() {
 
   // Consolidated Timer Effect
   useEffect(() => {
-    if (sessionTimeLimit > 0 && sessionTimeLeft === 0 && gameState !== 'time-up') {
-        setSessionTimeLeft(sessionTimeLimit * 60);
-    }
-
     const isSessionTimerActive = sessionTimeLimit > 0 && gameState !== 'time-up';
     const isArcadeTimerActive = arcadeTimeAvailable > 0 && isArcadeState;
 
@@ -92,9 +88,13 @@ export default function MathWhizClient() {
     }, 1000);
 
     return () => clearInterval(timerId);
+  }, [sessionTimeLimit, arcadeTimeAvailable, gameState, isArcadeState, toast]);
 
-  }, [sessionTimeLimit, arcadeTimeAvailable, gameState, isArcadeState, sessionTimeLeft, toast]);
-
+  useEffect(() => {
+    if (sessionTimeLimit > 0 && sessionTimeLeft === 0 && gameState !== 'time-up') {
+        setSessionTimeLeft(sessionTimeLimit * 60);
+    }
+  }, [sessionTimeLimit, sessionTimeLeft, gameState]);
 
   const handleTimeUpReset = () => {
     setSessionTimeLimit(0);
@@ -287,18 +287,6 @@ export default function MathWhizClient() {
     });
   }
 
-  const handleChallengeSubmit = (answer: string) => {
-    if (!challengeProblem) return;
-    const isCorrect = answer.trim() === challengeProblem.answer.trim();
-    if (isCorrect) {
-      toast({ title: 'Correct!', description: 'Welcome to the Game Arcade!' });
-      setShowChallengeDialog(false);
-      setGameState('game-selection');
-    } else {
-      toast({ variant: 'destructive', title: 'Incorrect', description: 'That\'s not the right answer. Try again!' });
-    }
-  };
-
   const handleClosePractice = () => {
     setShowPracticeDialog(false);
     if (currentProblem && !feedback) { // Only show answer if we haven't already
@@ -315,10 +303,13 @@ export default function MathWhizClient() {
         return <TimeUpScreen onTimerEnd={handleTimeUpReset} />;
       case 'loading':
         return (
-          <div className="flex flex-col items-center justify-center h-64">
-            <p className="text-2xl font-bold text-accent mb-4 animate-pulse">You can do it!</p>
-            <Loader2 className="h-12 w-12 animate-spin text-primary" />
-            <p className="mt-4 text-muted-foreground">Generating your next math problem...</p>
+          <div className="flex flex-col items-center justify-center h-64 space-y-4">
+            <div className="relative">
+              <Loader2 className="h-16 w-16 animate-spin text-primary" />
+              <Sparkles className="absolute -top-2 -right-2 h-6 w-6 text-accent animate-pulse" />
+            </div>
+            <p className="text-2xl font-bold text-accent animate-bounce">You've got this!</p>
+            <p className="text-muted-foreground">Thinking up a great problem for you...</p>
           </div>
         );
       case 'playing':
@@ -326,7 +317,6 @@ export default function MathWhizClient() {
             return (
                 <div className="flex flex-col items-center justify-center h-64">
                     <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                    <p className="mt-4 text-muted-foreground">Loading problem...</p>
                 </div>
             );
         }
@@ -380,13 +370,20 @@ export default function MathWhizClient() {
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto text-center">
+    <div className="w-full max-w-2xl mx-auto px-4 py-8">
         {!['playing', 'loading', 'soccer-game', 'scratch-game', 'game-selection', 'memory-game', 'tic-tac-toe', 'hangman-game', 'time-up'].includes(gameState) && (
-            <>
-                <h1 className="text-5xl md:text-6xl font-bold font-headline text-foreground tracking-tight">Math Whiz</h1>
-                <p className="inline-block bg-accent/20 text-accent-foreground/80 font-semibold px-4 py-1 rounded-full my-2 text-lg">Hi!</p>
-                <p className="text-muted-foreground mt-2 mb-8 text-lg">Your fun-filled journey to becoming a math expert!</p>
-            </>
+            <div className="mb-8 text-center space-y-2">
+                <h1 className="text-5xl md:text-7xl font-bold font-headline bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_auto] animate-gradient text-transparent bg-clip-text drop-shadow-sm">
+                  Math Whiz
+                </h1>
+                <div className="flex items-center justify-center gap-2">
+                  <span className="h-px w-8 bg-muted" />
+                  <p className="bg-accent/10 text-accent font-bold px-4 py-1 rounded-full text-sm tracking-wider uppercase">
+                    Learn & Play
+                  </p>
+                  <span className="h-px w-8 bg-muted" />
+                </div>
+            </div>
         )}
       {renderContent()}
 

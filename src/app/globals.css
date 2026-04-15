@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,73 +9,48 @@ body {
 
 @layer base {
   :root {
-    --background: 210 100% 97%;
-    --foreground: 220 20% 25%;
+    --background: 210 100% 98%;
+    --foreground: 222 47% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 220 20% 25%;
+    --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 220 20% 25%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 0 0% 98%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 221 83% 53%;
+    --primary-foreground: 210 40% 98%;
     --secondary: 210 40% 96%;
-    --secondary-foreground: 220 20% 25%;
+    --secondary-foreground: 222 47% 11%;
     --muted: 210 40% 96%;
-    --muted-foreground: 220 15% 45%;
+    --muted-foreground: 215 16% 47%;
     --accent: 45 100% 55%;
-    --accent-foreground: 45 100% 15%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 210 40% 90%;
-    --input: 210 40% 90%;
-    --ring: 217 91% 60%;
-    --chart-1: 217 91% 60%;
-    --chart-2: 45 100% 55%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.8rem;
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 221 83% 53%;
+    --radius: 1rem;
   }
   .dark {
-    --background: 220 20% 12%;
-    --foreground: 210 40% 98%;
-    --card: 220 20% 15%;
-    --card-foreground: 210 40% 98%;
-    --popover: 220 20% 15%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 220 20% 20%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 220 20% 20%;
-    --muted-foreground: 210 40% 70%;
-    --accent: 45 100% 55%;
-    --accent-foreground: 45 100% 15%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 220 20% 25%;
-    --input: 220 20% 25%;
-    --ring: 217 91% 60%;
-    --chart-1: 217 91% 60%;
-    --chart-2: 45 100% 55%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Tokyo Night Theme */
+    --background: 235 24% 13%; /* #1a1b26 */
+    --foreground: 228 87% 85%; /* #c0caf5 */
+    --card: 235 24% 16%; /* #1f2335 */
+    --card-foreground: 228 87% 85%;
+    --popover: 235 24% 16%;
+    --popover-foreground: 228 87% 85%;
+    --primary: 221 91% 72%; /* #7aa2f7 - Soft Blue */
+    --primary-foreground: 235 24% 13%;
+    --secondary: 230 23% 20%; /* #24283b */
+    --secondary-foreground: 228 87% 85%;
+    --muted: 230 23% 33%; /* #414868 */
+    --muted-foreground: 228 14% 66%; /* #9aa5ce */
+    --accent: 261 83% 78%; /* #bb9af7 - Soft Purple */
+    --accent-foreground: 235 24% 13%;
+    --destructive: 354 85% 68%; /* #f7768e */
+    --destructive-foreground: 235 24% 13%;
+    --border: 230 23% 25%;
+    --input: 230 23% 25%;
+    --ring: 221 91% 72%;
   }
 }
 
@@ -83,7 +59,7 @@ body {
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground transition-colors duration-300;
   }
 }
 
@@ -104,5 +80,8 @@ body {
     }
     .animate-miss {
         animation: miss 1s ease-out forwards;
+    }
+    .glass {
+      @apply bg-background/60 backdrop-blur-md border border-white/20 dark:border-white/10 shadow-xl;
     }
 }
