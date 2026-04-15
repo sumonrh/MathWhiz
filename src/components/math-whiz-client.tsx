@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
@@ -286,6 +285,26 @@ export default function MathWhizClient() {
       setIsChallengeLoading(false);
     });
   }
+
+  const handleChallengeSubmit = (userAnswerStr: string) => {
+    if (!challengeProblem) return;
+
+    const isCorrect = userAnswerStr.trim() === challengeProblem.answer.trim();
+    if (isCorrect) {
+      toast({
+        title: "Correct!",
+        description: "Welcome to the Arcade!",
+      });
+      setShowChallengeDialog(false);
+      setGameState('game-selection');
+    } else {
+      toast({
+        variant: 'destructive',
+        title: "Not quite!",
+        description: "Try again to unlock the arcade.",
+      });
+    }
+  };
 
   const handleClosePractice = () => {
     setShowPracticeDialog(false);
