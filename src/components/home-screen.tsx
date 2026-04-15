@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -34,6 +33,11 @@ export default function HomeScreen({ onStartGame, onGoToArcade, onSetTimer, sess
       <div className="h-2 bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_auto] animate-gradient" />
       <CardHeader className="space-y-6">
         <div className="flex flex-col space-y-2">
+          <div className="flex items-center gap-2">
+             <span className="inline-flex items-center rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-bold text-accent uppercase tracking-wider border border-accent/20">
+               Hi!
+             </span>
+          </div>
           <CardTitle className="font-headline text-3xl">Ready for a Challenge?</CardTitle>
           <CardDescription className="text-base">Choose your math level and starting playing!</CardDescription>
         </div>
@@ -142,7 +146,7 @@ export default function HomeScreen({ onStartGame, onGoToArcade, onSetTimer, sess
         </div>
       </CardContent>
 
-      <CardFooter className="flex-col gap-4 bg-muted/30 p-8 border-t">
+      <CardFooter className="flex-col gap-4 p-8">
         <Button 
           onClick={() => onGoToArcade(difficulty)} 
           className="w-full h-14 text-lg font-bold shadow-xl shadow-primary/20 hover:-translate-y-1 active:translate-y-0 transition-all" 
