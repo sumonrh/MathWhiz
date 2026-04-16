@@ -6,8 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
 import type { ProblemType } from '@/components/math-whiz-client';
-import { BookText, Divide, Gamepad2, Minus, Plus, Sparkles, X, Clock, ShieldCheck } from 'lucide-react';
-import { RainbowIcon } from '@/components/icons';
+import { BookText, Divide, Gamepad2, Minus, Plus, Sparkles, X, Clock, Zap } from 'lucide-react';
 import ParentalControls from './parental-controls';
 import { cn } from '@/lib/utils';
 
@@ -88,7 +87,7 @@ export default function HomeScreen({ onStartGame, onGoToArcade, onSetTimer, sess
             <div className="flex justify-between items-end">
                  <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                       <RainbowIcon className="w-5 h-5" />
+                       <Zap className="w-5 h-5 text-primary" />
                        <Label className="text-lg font-bold">Difficulty Level</Label>
                     </div>
                     <p className="text-xs text-muted-foreground">Slide to pick your grade level</p>
