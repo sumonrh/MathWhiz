@@ -55,7 +55,13 @@ const generateMathProblemPrompt = ai.definePrompt({
   tools: [calculatorTool],
   prompt: `You are an AI that generates math problems for students.
 Generate a word problem with a difficulty level of {{difficulty}} (where 0 is Kindergarten, 1 is 1st Grade, ..., 12 is 12th Grade).
-The problem must have a single numerical answer.
+
+CRITICAL REQUIREMENT FOR HIGH DIFFICULTY (GRADES 9-12):
+For difficulty levels 9, 10, 11, and 12, the problem MUST involve advanced high-school level mathematics. 
+- DO NOT generate simple arithmetic (addition/multiplication) for these grades.
+- Use concepts like: Polynomials, Logarithms, Trigonometry (SOHCAHTOA, Law of Sines/Cosines), Complex Numbers, Limits, Derivatives, or Advanced Statistics/Probability.
+- Ensure the problem context is mature and appropriate for a high school student.
+- The final answer must still be a single integer or a clean decimal.
 
 The difficulty corresponds to the student's grade level:
 - Difficulty 0: Kindergarten (Basic counting, identifying numbers 1-10, simple shapes).
@@ -64,13 +70,13 @@ The difficulty corresponds to the student's grade level:
 - Difficulty 3 (3rd Grade): Multiplication and division facts, simple fractions.
 - Difficulty 4 (4th Grade): Multi-digit multiplication, division with remainders, fraction equivalence.
 - Difficulty 5 (5th Grade): Operations with fractions and decimals.
-- Difficulty 6 (6th Grade): Ratios, percentages, and introduction to integers and basic expressions.
+- Difficulty 6 (6th Grade): Ratios, percentages, and introduction to integers.
 - Difficulty 7 (7th Grade): Proportional relationships, operations with rational numbers, simple linear equations.
-- Difficulty 8 (8th Grade): More complex linear equations, functions, and introduction to geometry (Pythagorean theorem).
-- Difficulty 9 (9th Grade): Systems of linear equations, quadratic equations, and basic geometry.
-- Difficulty 10 (10th Grade): Polynomials, advanced functions, and basic trigonometry.
-- Difficulty 11 (11th Grade): Complex numbers, advanced trigonometry, matrices, and series.
-- Difficulty 12 (12th Grade): Limits, derivatives, integrals, and advanced probability/statistics.
+- Difficulty 8 (8th Grade): More complex linear equations, functions, Pythagorean theorem.
+- Difficulty 9 (9th Grade): Algebra I (Systems of linear equations, quadratic equations).
+- Difficulty 10 (10th Grade): Geometry & Algebra II (Polynomials, advanced functions, trigonometry).
+- Difficulty 11 (11th Grade): Pre-Calculus (Complex numbers, matrices, logarithms).
+- Difficulty 12 (12th Grade): Calculus & Statistics (Limits, basic derivatives/integrals, advanced probability).
 
 Do not repeat any of these previous questions:
 {{#if previousQuestions}}
