@@ -233,8 +233,8 @@ export default function MathWhizClient() {
     
     if (isCorrect) {
       const isFirstAttempt = !isSecondAttempt;
-      const newScore = score + (isFirstAttempt ? (100 / PROBLEMS_PER_ROUND) : 0);
-      setScore(newScore);
+      // Points are awarded on both first and second attempt as per user request
+      setScore(prevScore => prevScore + (100 / PROBLEMS_PER_ROUND));
       setFeedback({ type: 'correct', message: 'Great job!' });
       setShowPracticeDialog(false);
       
@@ -252,13 +252,14 @@ export default function MathWhizClient() {
 
     } else { // Incorrect Answer
       if (isSecondAttempt) {
+        // Only mark as incorrect and move on if it's the second attempt
         setFeedback({ type: 'incorrect', message: `The correct answer was ${currentProblem.answer}` });
         setShowPracticeDialog(false);
         setTimeout(() => {
           proceedToNextProblem();
         }, 1500);
       } else {
-        // First incorrect attempt, show practice dialog
+        // First incorrect attempt, show practice dialog without ending the question
         setIsSecondAttempt(true);
         setShowPracticeDialog(true);
       }
