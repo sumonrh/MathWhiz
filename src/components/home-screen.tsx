@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -32,18 +33,13 @@ export default function HomeScreen({ onStartGame, onGoToArcade, onSetTimer, sess
     return `G${val}`;
   };
 
-  const getFullDifficultyLabel = (val: number) => {
-    if (val === 0) return 'Kindergarten';
-    return `Grade ${val}`;
-  };
-
   return (
     <Card className="glass w-full border-none animate-in fade-in-50 zoom-in-95 overflow-hidden">
       <div className="h-2 bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_auto] animate-gradient" />
       <CardHeader className="space-y-6">
         <div className="flex flex-col space-y-2">
           <div className="flex items-center gap-2">
-             <span className="inline-flex items-center rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-bold text-accent uppercase tracking-wider border border-accent/20">
+             <span className="inline-flex items-center rounded-full bg-accent/20 px-2.5 py-0.5 text-xs font-bold text-accent uppercase tracking-wider border border-accent/40">
                Hi!
              </span>
           </div>

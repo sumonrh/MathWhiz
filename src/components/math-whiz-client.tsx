@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
@@ -6,7 +7,7 @@ import ProblemScreen from '@/components/problem-screen';
 import Dashboard from '@/components/dashboard';
 import { generateMathProblemAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Sparkles, X } from 'lucide-react';
+import { Loader2, Sparkles, X, Heart, Rainbow } from 'lucide-react';
 import { PracticeDialog } from '@/components/practice-dialog';
 import BonusGame from '@/components/bonus-game';
 import GameSelection from '@/components/game-selection';
@@ -16,7 +17,6 @@ import TicTacToe from './tic-tac-toe';
 import HangmanGame from './hangman-game';
 import { ChallengeDialog } from './challenge-dialog';
 import TimeUpScreen from './time-up-screen';
-import { SunIcon } from './icons';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -88,7 +88,7 @@ export default function MathWhizClient() {
   // Consolidated Timer Effect
   useEffect(() => {
     const isSessionTimerActive = sessionTimeLimit > 0 && gameState !== 'time-up';
-    const isArcadeTimerActive = isArcadeState; // Always active when in arcade state
+    const isArcadeTimerActive = isArcadeState; 
 
     if (!isSessionTimerActive && !isArcadeTimerActive) {
       return;
@@ -183,7 +183,6 @@ export default function MathWhizClient() {
   };
 
   const handleGoToArcade = (selectedDifficulty: number) => {
-    // Check if player has time already
     if (arcadeTimeAvailable > 0) {
       setGameState('game-selection');
       return;
@@ -193,7 +192,6 @@ export default function MathWhizClient() {
     setIsChallengeLoading(true);
     setShowChallengeDialog(true);
     
-    // Generate a quick challenge problem to unlock arcade
     fetchProblem('number', selectedDifficulty, []).then((problem) => {
       if (problem) {
         setChallengeProblem(problem);
@@ -240,17 +238,11 @@ export default function MathWhizClient() {
   }
   
   const handleGameSelect = (game: GameType) => {
-    if (game === 'soccer') {
-      setGameState('soccer-game');
-    } else if (game === 'scratch') {
-      setGameState('scratch-game');
-    } else if (game === 'memory') {
-        setGameState('memory-game');
-    } else if (game === 'tictactoe') {
-        setGameState('tic-tac-toe');
-    } else if (game === 'hangman') {
-        setGameState('hangman-game');
-    }
+    if (game === 'soccer') setGameState('soccer-game');
+    else if (game === 'scratch') setGameState('scratch-game');
+    else if (game === 'memory') setGameState('memory-game');
+    else if (game === 'tictactoe') setGameState('tic-tac-toe');
+    else if (game === 'hangman') setGameState('hangman-game');
   }
 
   const handleEndGame = () => {
@@ -320,7 +312,7 @@ export default function MathWhizClient() {
         proceedToNextProblem();
       }, 1500);
 
-    } else { // Incorrect Answer
+    } else { 
       if (isSecondAttempt) {
         setFeedback({ type: 'incorrect', message: `The correct answer was ${currentProblem.answer}` });
         setShowPracticeDialog(false);
@@ -401,7 +393,6 @@ export default function MathWhizClient() {
             grade={grade}
             onPlayAgain={handlePlayAgain}
             onStartBonusRound={() => {
-              // Ensure they have some time if they are going to the arcade from dashboard
               if (arcadeTimeAvailable === 0) {
                 setArcadeTimeAvailable(ARCADE_TIME_CHALLENGE_REWARD);
               }
@@ -431,30 +422,34 @@ export default function MathWhizClient() {
   return (
     <div className="w-full max-w-2xl mx-auto px-4 py-8 relative">
         {!['playing', 'loading', 'soccer-game', 'scratch-game', 'game-selection', 'memory-game', 'tic-tac-toe', 'hangman-game', 'time-up'].includes(gameState) && (
-            <div className="mb-8 text-center space-y-2">
-                <h1 className="text-5xl md:text-7xl font-bold font-headline bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_auto] animate-gradient text-transparent bg-clip-text drop-shadow-sm">
-                  Math Whiz
-                </h1>
-                <div className="flex items-center justify-center gap-2">
-                  <span className="h-px w-8 bg-muted" />
-                  <p className="bg-accent/10 text-accent font-bold px-4 py-1 rounded-full text-sm tracking-wider uppercase">
+            <div className="mb-8 text-center space-y-4">
+                <div className="flex items-center justify-center gap-6">
+                  <Heart className="w-12 h-12 text-red-500 fill-red-500 animate-pulse" />
+                  <h1 className="text-5xl md:text-7xl font-bold font-headline bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_auto] animate-gradient text-transparent bg-clip-text drop-shadow-sm">
+                    Math Whiz
+                  </h1>
+                  <Heart className="w-12 h-12 text-red-500 fill-red-500 animate-pulse" />
+                </div>
+                <div className="flex flex-col items-center gap-2">
+                  <div className="bg-accent/10 text-accent font-bold px-4 py-1 rounded-full text-sm tracking-wider uppercase border border-accent/20">
                     Learn & Play
-                  </p>
-                  <span className="h-px w-8 bg-muted" />
+                  </div>
+                  <div className="w-full max-w-[300px] h-1 bg-gradient-to-r from-transparent via-primary/50 to-transparent mt-2" />
                 </div>
             </div>
         )}
       {renderContent()}
 
-      {/* Sun Fact Button */}
+      {/* Fact Button (Rainbow Icon) */}
       {gameState === 'home' && (
         <Button
           variant="ghost"
           size="icon"
-          className="fixed bottom-6 right-6 w-16 h-16 rounded-full shadow-2xl hover:scale-110 transition-transform bg-accent/20 backdrop-blur-sm border-2 border-accent/40 text-accent"
+          className="fixed right-6 top-1/2 -translate-y-1/2 w-16 h-16 rounded-full shadow-2xl hover:scale-110 transition-transform bg-background/40 backdrop-blur-md border-2 border-primary/20 text-primary z-50 overflow-hidden"
           onClick={handleShowFact}
         >
-          <SunIcon className="w-10 h-10 fill-accent/20" />
+          <Rainbow className="w-10 h-10" />
+          <div className="absolute inset-0 bg-gradient-to-tr from-red-500/10 via-yellow-500/10 to-blue-500/10 pointer-events-none" />
         </Button>
       )}
 
@@ -470,7 +465,7 @@ export default function MathWhizClient() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <SunIcon className="w-6 h-6 text-accent" />
+              <Rainbow className="w-6 h-6 text-primary" />
               Did You Know?
             </DialogTitle>
             <DialogDescription className="text-xl font-medium text-foreground py-4 text-center">
