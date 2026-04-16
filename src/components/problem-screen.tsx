@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
-import { X, Check } from 'lucide-react';
+import { X, Check, Home } from 'lucide-react';
 import { SoccerBallIcon, SoccerGoalIcon } from './icons';
 import { cn } from '@/lib/utils';
 
@@ -56,11 +56,12 @@ export default function ProblemScreen({
       <CardHeader className="relative">
         <div className="flex justify-between items-center pt-4">
             <span className="text-sm font-semibold capitalize text-muted-foreground">Problem {problemNumber} of {totalProblems}</span>
-             <span className="text-sm font-semibold capitalize text-muted-foreground">Difficulty: {difficulty}</span>
+             <span className="text-sm font-semibold capitalize text-muted-foreground">Difficulty: {difficulty === 0 ? 'K' : difficulty}</span>
         </div>
         <div className="flex justify-start my-2">
-            <Button variant="link" onClick={onEndGame} className="text-muted-foreground h-auto p-0">
-                Back to Home
+            <Button variant="ghost" size="sm" onClick={onEndGame} className="text-muted-foreground hover:text-foreground">
+                <Home className="mr-2 h-4 w-4" />
+                Home
             </Button>
         </div>
         <CardTitle className="font-headline text-xl mt-2 mb-4 h-48 flex items-center justify-center p-4 overflow-y-auto">

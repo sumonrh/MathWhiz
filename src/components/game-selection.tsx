@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { ArrowLeft, MousePointerClick, Brush, BrainCircuit, Grip, VenetianMask } from 'lucide-react';
+import { Home, MousePointerClick, Brush, BrainCircuit, Grip, VenetianMask } from 'lucide-react';
 import type { GameType } from './math-whiz-client';
 
 interface GameSelectionProps {
@@ -68,7 +68,7 @@ export default function GameSelection({ onGameSelect, onBack, isBonusRound }: Ga
       </CardContent>
       <CardFooter>
         <Button variant="outline" onClick={onBack}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
+          <Home className="mr-2 h-4 w-4" />
           Back to Home
         </Button>
       </CardFooter>

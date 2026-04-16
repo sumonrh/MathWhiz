@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
@@ -7,7 +6,7 @@ import ProblemScreen from '@/components/problem-screen';
 import Dashboard from '@/components/dashboard';
 import { generateMathProblemAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2, Sparkles, X } from 'lucide-react';
 import { PracticeDialog } from '@/components/practice-dialog';
 import BonusGame from '@/components/bonus-game';
 import GameSelection from '@/components/game-selection';
@@ -17,6 +16,15 @@ import TicTacToe from './tic-tac-toe';
 import HangmanGame from './hangman-game';
 import { ChallengeDialog } from './challenge-dialog';
 import TimeUpScreen from './time-up-screen';
+import { RainbowIcon } from './icons';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 
 export type GameState = 'home' | 'playing' | 'dashboard' | 'loading' | 'game-selection' | 'soccer-game' | 'scratch-game' | 'memory-game' | 'tic-tac-toe' | 'hangman-game' | 'time-up';
 export type ProblemType = 'number' | 'word';
@@ -29,6 +37,24 @@ export interface CurrentProblem {
 
 const PROBLEMS_PER_ROUND = 10;
 const ARCADE_TIME_PER_CORRECT_ANSWER = 2 * 60; // 2 minutes in seconds
+
+const FUN_FACTS = [
+  "A snail can sleep for three years!",
+  "The heart of a shrimp is located in its head.",
+  "Sloths can hold their breath longer than dolphins can.",
+  "It takes about 8 minutes and 20 seconds for light from the Sun to reach Earth.",
+  "Octopuses have three hearts!",
+  "A group of flamingos is called a 'flamboyance'.",
+  "Honey never spoils. Archaeologists have found edible honey in ancient Egyptian tombs!",
+  "Cows have 'best friends' and become stressed when separated from them.",
+  "Bananas are berries, but strawberries are not!",
+  "A single bolt of lightning contains enough energy to toast 100,000 slices of bread.",
+  "Polar bears have black skin under their white fur.",
+  "Wombat poop is cube-shaped!",
+  "Sea otters hold hands while sleeping so they don't drift away.",
+  "Koalas have fingerprints that are almost identical to human fingerprints.",
+  "A small child could swim through the veins of a blue whale!"
+];
 
 export default function MathWhizClient() {
   const [gameState, setGameState] = useState<GameState>('home');
@@ -45,6 +71,8 @@ export default function MathWhizClient() {
   const [showChallengeDialog, setShowChallengeDialog] = useState(false);
   const [challengeProblem, setChallengeProblem] = useState<CurrentProblem | null>(null);
   const [isChallengeLoading, setIsChallengeLoading] = useState(false);
+  const [showFactDialog, setShowFactDialog] = useState(false);
+  const [currentFact, setCurrentFact] = useState('');
   const { toast } = useToast();
 
   const [sessionTimeLimit, setSessionTimeLimit] = useState(0); // in minutes
@@ -247,12 +275,11 @@ export default function MathWhizClient() {
     const isCorrect = userAnswerStr.trim() === currentProblem.answer.trim();
     
     if (isCorrect) {
-      const isFirstAttempt = !isSecondAttempt;
-      // Points (10 per problem) are awarded on both first and second attempt as per user request
       setScore(prevScore => prevScore + (100 / PROBLEMS_PER_ROUND));
       setFeedback({ type: 'correct', message: 'Great job!' });
       setShowPracticeDialog(false);
       
+      const isFirstAttempt = !isSecondAttempt;
       if (isFirstAttempt) {
         setArcadeTimeAvailable(prev => prev + ARCADE_TIME_PER_CORRECT_ANSWER);
         toast({
@@ -267,14 +294,12 @@ export default function MathWhizClient() {
 
     } else { // Incorrect Answer
       if (isSecondAttempt) {
-        // Only mark as incorrect and move on if it's the second attempt
         setFeedback({ type: 'incorrect', message: `The correct answer was ${currentProblem.answer}` });
         setShowPracticeDialog(false);
         setTimeout(() => {
           proceedToNextProblem();
         }, 1500);
       } else {
-        // First incorrect attempt, show practice dialog without ending the question
         setIsSecondAttempt(true);
         setShowPracticeDialog(true);
       }
@@ -303,12 +328,18 @@ export default function MathWhizClient() {
 
   const handleClosePractice = () => {
     setShowPracticeDialog(false);
-    if (currentProblem && !feedback) { // Only show answer if we haven't already
+    if (currentProblem && !feedback) {
       setFeedback({ type: 'incorrect', message: `The correct answer was ${currentProblem.answer}` });
       setTimeout(() => {
         proceedToNextProblem();
       }, 1500);
     }
+  }
+
+  const handleShowFact = () => {
+    const randomFact = FUN_FACTS[Math.floor(Math.random() * FUN_FACTS.length)];
+    setCurrentFact(randomFact);
+    setShowFactDialog(true);
   }
 
   const renderContent = () => {
@@ -384,7 +415,7 @@ export default function MathWhizClient() {
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto px-4 py-8">
+    <div className="w-full max-w-2xl mx-auto px-4 py-8 relative">
         {!['playing', 'loading', 'soccer-game', 'scratch-game', 'game-selection', 'memory-game', 'tic-tac-toe', 'hangman-game', 'time-up'].includes(gameState) && (
             <div className="mb-8 text-center space-y-2">
                 <h1 className="text-5xl md:text-7xl font-bold font-headline bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_auto] animate-gradient text-transparent bg-clip-text drop-shadow-sm">
@@ -401,6 +432,18 @@ export default function MathWhizClient() {
         )}
       {renderContent()}
 
+      {/* Rainbow Fact Button */}
+      {gameState === 'home' && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="fixed bottom-6 right-6 w-16 h-16 rounded-full shadow-2xl hover:scale-110 transition-transform bg-background/50 backdrop-blur-sm border-2 border-primary/20"
+          onClick={handleShowFact}
+        >
+          <RainbowIcon className="w-10 h-10" />
+        </Button>
+      )}
+
       <ChallengeDialog
         isOpen={showChallengeDialog}
         onClose={() => setShowChallengeDialog(false)}
@@ -408,6 +451,23 @@ export default function MathWhizClient() {
         onAnswerSubmit={handleChallengeSubmit}
         isLoading={isChallengeLoading}
       />
+
+      <Dialog open={showFactDialog} onOpenChange={setShowFactDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <RainbowIcon className="w-6 h-6" />
+              Did You Know?
+            </DialogTitle>
+            <DialogDescription className="text-xl font-medium text-foreground py-4 text-center">
+              {currentFact}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-center">
+             <Button onClick={() => setShowFactDialog(false)}>Wow!</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
