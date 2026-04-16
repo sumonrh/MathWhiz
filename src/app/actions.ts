@@ -25,11 +25,15 @@ function generateNumberProblem(difficulty: number, previousQuestions: string[]):
     const num = (d: number, variance = 2) => Math.floor(Math.random() * (d * variance * 2)) + 1;
 
     try {
-      if (difficulty === 1) { // Grade 1
+      if (difficulty === 1) { // Kindergarten
+        const num1 = Math.floor(Math.random() * 5) + 1;
+        const num2 = Math.floor(Math.random() * 5) + 1;
+        tempQuestion = `${num1} + ${num2}`;
+      } else if (difficulty === 2) { // Grade 1
         const num1 = num(5, 1);
         const num2 = num(5, 1);
         tempQuestion = `${num1} + ${num2}`;
-      } else if (difficulty === 2) { // Grade 2
+      } else if (difficulty === 3) { // Grade 2
         const num1 = num(15, 1);
         const num2 = num(10, 1);
         if (num1 > num2) {
@@ -37,30 +41,34 @@ function generateNumberProblem(difficulty: number, previousQuestions: string[]):
         } else {
             tempQuestion = `${num2} - ${num1}`;
         }
-      } else if (difficulty === 3) { // Grade 3
+      } else if (difficulty === 4) { // Grade 3
         const num1 = num(5, 2);
         const num2 = num(5, 2);
         tempQuestion = `${num1} * ${num2}`;
-      } else if (difficulty === 4) { // Grade 4
+      } else if (difficulty === 5) { // Grade 4
         const num1 = num(10, 2);
         const num2 = num(5, 2);
         tempQuestion = `${num1 * num2} / ${num2}`;
-      } else if (difficulty === 5) { // Grade 5
+      } else if (difficulty === 6) { // Grade 5
         const num1 = num(difficulty, 2);
         const num2 = num(difficulty, 2);
         const num3 = num(difficulty, 2);
         tempQuestion = `${num1} + ${num2} * ${num3}`;
-      } else if (difficulty <= 7) { // Grade 6-7
+      } else if (difficulty <= 8) { // Grade 6-7
         const num1 = num(difficulty, 2);
         const num2 = num(difficulty, 2);
         const num3 = num(difficulty, 2);
         tempQuestion = `(${num1} + ${num2}) * ${num3}`;
-      } else { // Grade 8-10
+      } else if (difficulty <= 11) { // Grade 8-10
         const num1 = num(difficulty, 2);
         const num2 = num(difficulty, 2);
         const num3 = num(difficulty, 2);
         const num4 = num(difficulty, 2);
         tempQuestion = `(${num1} * ${num2}) - (${num3} * ${num4 / 2})`;
+      } else { // Grade 11-12
+        const num1 = num(difficulty, 3);
+        const num2 = num(difficulty, 3);
+        tempQuestion = `${num1}^2 - ${num2}`;
       }
 
       if (!previousQuestions.includes(tempQuestion)) {

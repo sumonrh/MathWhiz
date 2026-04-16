@@ -27,6 +27,16 @@ export default function HomeScreen({ onStartGame, onGoToArcade, onSetTimer, sess
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   };
 
+  const getDifficultyLabel = (val: number) => {
+    if (val === 1) return 'K';
+    return `G${val - 1}`;
+  };
+
+  const getFullDifficultyLabel = (val: number) => {
+    if (val === 1) return 'Kindergarten';
+    return `Grade ${val - 1}`;
+  };
+
   return (
     <Card className="glass w-full border-none animate-in fade-in-50 zoom-in-95 overflow-hidden">
       <div className="h-2 bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_auto] animate-gradient" />
@@ -88,25 +98,25 @@ export default function HomeScreen({ onStartGame, onGoToArcade, onSetTimer, sess
                  <div className="space-y-1">
                     <div className="flex items-center gap-2">
                        <Zap className="w-5 h-5 text-primary" />
-                       <Label className="text-lg font-bold">Difficulty Level</Label>
+                       <Label className="text-lg font-bold">Difficulty: {getFullDifficultyLabel(difficulty)}</Label>
                     </div>
                     <p className="text-xs text-muted-foreground">Slide to pick your grade level</p>
                  </div>
-                 <div className="text-2xl font-black text-primary bg-primary/10 w-12 h-12 rounded-2xl flex items-center justify-center border-2 border-primary/20 shadow-inner">
-                   {difficulty}
+                 <div className="text-xl font-black text-primary bg-primary/10 w-14 h-12 rounded-2xl flex items-center justify-center border-2 border-primary/20 shadow-inner">
+                   {getDifficultyLabel(difficulty)}
                  </div>
             </div>
             <Slider 
                 min={1} 
-                max={10} 
+                max={13} 
                 step={1} 
                 value={[difficulty]} 
                 onValueChange={(value) => setDifficulty(value[0])}
                 className="py-4"
             />
             <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 px-1">
-                <span>Beginner</span>
-                <span>Pro</span>
+                <span>Kindergarten</span>
+                <span>Grade 12</span>
             </div>
         </div>
 
