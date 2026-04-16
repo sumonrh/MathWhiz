@@ -7,7 +7,7 @@ import ProblemScreen from '@/components/problem-screen';
 import Dashboard from '@/components/dashboard';
 import { generateMathProblemAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Sparkles, X, Heart, Sun } from 'lucide-react';
+import { Loader2, Sparkles, X, Heart, Sun, Pi, Triangle } from 'lucide-react';
 import { PracticeDialog } from '@/components/practice-dialog';
 import BonusGame from '@/components/bonus-game';
 import GameSelection from '@/components/game-selection';
@@ -424,11 +424,11 @@ export default function MathWhizClient() {
         {!['playing', 'loading', 'soccer-game', 'scratch-game', 'game-selection', 'memory-game', 'tic-tac-toe', 'hangman-game', 'time-up'].includes(gameState) && (
             <div className="mb-8 text-center space-y-4">
                 <div className="flex items-center justify-center gap-6">
-                  <Heart className="w-12 h-12 text-red-500 fill-red-500 animate-pulse" />
+                  <Pi className="w-12 h-12 text-primary animate-bounce" />
                   <h1 className="text-5xl md:text-7xl font-bold font-headline bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_auto] animate-gradient text-transparent bg-clip-text drop-shadow-sm">
                     Math Whiz
                   </h1>
-                  <Heart className="w-12 h-12 text-red-500 fill-red-500 animate-pulse" />
+                  <Triangle className="w-12 h-12 text-accent fill-accent animate-spin [animation-duration:5s]" />
                 </div>
                 <div className="flex flex-col items-center gap-2">
                   <div className="bg-accent/10 text-accent font-bold px-4 py-1 rounded-full text-sm tracking-wider uppercase border border-accent/20">
@@ -440,12 +440,12 @@ export default function MathWhizClient() {
         )}
       {renderContent()}
 
-      {/* Fact Button (Sun Icon) */}
+      {/* Fact Button (Sun Icon) - Moved to bottom-right corner */}
       {gameState === 'home' && (
         <Button
           variant="ghost"
           size="icon"
-          className="fixed right-6 top-1/2 -translate-y-1/2 w-16 h-16 rounded-full shadow-2xl hover:scale-110 transition-transform bg-background/40 backdrop-blur-md border-2 border-primary/20 text-primary z-50 overflow-hidden"
+          className="fixed right-6 bottom-6 w-16 h-16 rounded-full shadow-2xl hover:scale-110 transition-transform bg-background/40 backdrop-blur-md border-2 border-primary/20 text-primary z-50 overflow-hidden"
           onClick={handleShowFact}
         >
           <Sun className="w-10 h-10" />
@@ -480,4 +480,3 @@ export default function MathWhizClient() {
     </div>
   );
 }
-
