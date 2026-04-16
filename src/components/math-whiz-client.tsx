@@ -16,7 +16,7 @@ import TicTacToe from './tic-tac-toe';
 import HangmanGame from './hangman-game';
 import { ChallengeDialog } from './challenge-dialog';
 import TimeUpScreen from './time-up-screen';
-import { RainbowIcon } from './icons';
+import { SunIcon } from './icons';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -202,6 +202,27 @@ export default function MathWhizClient() {
     });
   };
 
+  const handleChallengeSubmit = (userAnswerStr: string) => {
+    if (!challengeProblem) return;
+
+    const isCorrect = userAnswerStr.trim() === challengeProblem.answer.trim();
+    if (isCorrect) {
+      toast({
+        title: "Correct!",
+        description: `Welcome to the Arcade! You've earned ${ARCADE_TIME_CHALLENGE_REWARD / 60} minutes of play time.`,
+      });
+      setArcadeTimeAvailable(prev => prev + ARCADE_TIME_CHALLENGE_REWARD);
+      setShowChallengeDialog(false);
+      setGameState('game-selection');
+    } else {
+      toast({
+        variant: 'destructive',
+        title: "Not quite!",
+        description: "Try again to unlock the arcade.",
+      });
+    }
+  };
+
   useEffect(() => {
     if (gameState === 'playing' && problemType && problemNumber > 0 && problemNumber < PROBLEMS_PER_ROUND && !isFetchingNext.current && !nextProblemRef.current) {
       isFetchingNext.current = true;
@@ -310,27 +331,6 @@ export default function MathWhizClient() {
         setIsSecondAttempt(true);
         setShowPracticeDialog(true);
       }
-    }
-  };
-
-  const handleChallengeSubmit = (userAnswerStr: string) => {
-    if (!challengeProblem) return;
-
-    const isCorrect = userAnswerStr.trim() === challengeProblem.answer.trim();
-    if (isCorrect) {
-      toast({
-        title: "Correct!",
-        description: `Welcome to the Arcade! You've earned ${ARCADE_TIME_CHALLENGE_REWARD / 60} minutes of play time.`,
-      });
-      setArcadeTimeAvailable(prev => prev + ARCADE_TIME_CHALLENGE_REWARD);
-      setShowChallengeDialog(false);
-      setGameState('game-selection');
-    } else {
-      toast({
-        variant: 'destructive',
-        title: "Not quite!",
-        description: "Try again to unlock the arcade.",
-      });
     }
   };
 
@@ -446,15 +446,15 @@ export default function MathWhizClient() {
         )}
       {renderContent()}
 
-      {/* Rainbow Fact Button */}
+      {/* Sun Fact Button */}
       {gameState === 'home' && (
         <Button
           variant="ghost"
           size="icon"
-          className="fixed bottom-6 right-6 w-16 h-16 rounded-full shadow-2xl hover:scale-110 transition-transform bg-background/50 backdrop-blur-sm border-2 border-primary/20"
+          className="fixed bottom-6 right-6 w-16 h-16 rounded-full shadow-2xl hover:scale-110 transition-transform bg-accent/20 backdrop-blur-sm border-2 border-accent/40 text-accent"
           onClick={handleShowFact}
         >
-          <RainbowIcon className="w-10 h-10" />
+          <SunIcon className="w-10 h-10 fill-accent/20" />
         </Button>
       )}
 
@@ -470,7 +470,7 @@ export default function MathWhizClient() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <RainbowIcon className="w-6 h-6" />
+              <SunIcon className="w-6 h-6 text-accent" />
               Did You Know?
             </DialogTitle>
             <DialogDescription className="text-xl font-medium text-foreground py-4 text-center">

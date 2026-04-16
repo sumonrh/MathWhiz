@@ -98,9 +98,9 @@ export default function HomeScreen({ onStartGame, onGoToArcade, onSetTimer, sess
                  <div className="space-y-1">
                     <div className="flex items-center gap-2">
                        <Zap className="w-5 h-5 text-primary" />
-                       <Label className="text-lg font-bold">Difficulty: {getFullDifficultyLabel(difficulty)}</Label>
+                       <Label className="text-lg font-bold">Difficulty:</Label>
                     </div>
-                    <p className="text-xs text-muted-foreground">Slide to pick your grade level</p>
+                    <p className="text-xs text-muted-foreground font-bold">Slide <span className="text-accent uppercase">Grades</span> level</p>
                  </div>
                  <div className="text-xl font-black text-primary bg-primary/10 w-14 h-12 rounded-2xl flex items-center justify-center border-2 border-primary/20 shadow-inner">
                    {getDifficultyLabel(difficulty)}
