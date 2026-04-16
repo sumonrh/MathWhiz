@@ -7,7 +7,7 @@ import ProblemScreen from '@/components/problem-screen';
 import Dashboard from '@/components/dashboard';
 import { generateMathProblemAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Sparkles, X, Heart, Rainbow } from 'lucide-react';
+import { Loader2, Sparkles, X, Heart, Sun } from 'lucide-react';
 import { PracticeDialog } from '@/components/practice-dialog';
 import BonusGame from '@/components/bonus-game';
 import GameSelection from '@/components/game-selection';
@@ -440,7 +440,7 @@ export default function MathWhizClient() {
         )}
       {renderContent()}
 
-      {/* Fact Button (Rainbow Icon) */}
+      {/* Fact Button (Sun Icon) */}
       {gameState === 'home' && (
         <Button
           variant="ghost"
@@ -448,8 +448,8 @@ export default function MathWhizClient() {
           className="fixed right-6 top-1/2 -translate-y-1/2 w-16 h-16 rounded-full shadow-2xl hover:scale-110 transition-transform bg-background/40 backdrop-blur-md border-2 border-primary/20 text-primary z-50 overflow-hidden"
           onClick={handleShowFact}
         >
-          <Rainbow className="w-10 h-10" />
-          <div className="absolute inset-0 bg-gradient-to-tr from-red-500/10 via-yellow-500/10 to-blue-500/10 pointer-events-none" />
+          <Sun className="w-10 h-10" />
+          <div className="absolute inset-0 bg-gradient-to-tr from-yellow-400/10 via-orange-500/10 to-yellow-300/10 pointer-events-none" />
         </Button>
       )}
 
@@ -465,7 +465,7 @@ export default function MathWhizClient() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Rainbow className="w-6 h-6 text-primary" />
+              <Sun className="w-6 h-6 text-primary" />
               Did You Know?
             </DialogTitle>
             <DialogDescription className="text-xl font-medium text-foreground py-4 text-center">
@@ -480,3 +480,4 @@ export default function MathWhizClient() {
     </div>
   );
 }
+
