@@ -37,6 +37,7 @@ export interface CurrentProblem {
 
 const PROBLEMS_PER_ROUND = 10;
 const ARCADE_TIME_PER_CORRECT_ANSWER = 2 * 60; // 2 minutes in seconds
+const ARCADE_TIME_CHALLENGE_REWARD = 5 * 60; // 5 minutes reward for the entry challenge
 
 const FUN_FACTS = [
   "A snail can sleep for three years!",
@@ -87,7 +88,7 @@ export default function MathWhizClient() {
   // Consolidated Timer Effect
   useEffect(() => {
     const isSessionTimerActive = sessionTimeLimit > 0 && gameState !== 'time-up';
-    const isArcadeTimerActive = arcadeTimeAvailable > 0 && isArcadeState;
+    const isArcadeTimerActive = isArcadeState; // Always active when in arcade state
 
     if (!isSessionTimerActive && !isArcadeTimerActive) {
       return;
@@ -116,7 +117,7 @@ export default function MathWhizClient() {
     }, 1000);
 
     return () => clearInterval(timerId);
-  }, [sessionTimeLimit, arcadeTimeAvailable, gameState, isArcadeState, toast]);
+  }, [sessionTimeLimit, isArcadeState, gameState, toast]);
 
   useEffect(() => {
     if (sessionTimeLimit > 0 && sessionTimeLeft === 0 && gameState !== 'time-up') {
@@ -182,6 +183,12 @@ export default function MathWhizClient() {
   };
 
   const handleGoToArcade = (selectedDifficulty: number) => {
+    // Check if player has time already
+    if (arcadeTimeAvailable > 0) {
+      setGameState('game-selection');
+      return;
+    }
+
     setDifficulty(selectedDifficulty);
     setIsChallengeLoading(true);
     setShowChallengeDialog(true);
@@ -313,8 +320,9 @@ export default function MathWhizClient() {
     if (isCorrect) {
       toast({
         title: "Correct!",
-        description: "Welcome to the Arcade!",
+        description: `Welcome to the Arcade! You've earned ${ARCADE_TIME_CHALLENGE_REWARD / 60} minutes of play time.`,
       });
+      setArcadeTimeAvailable(prev => prev + ARCADE_TIME_CHALLENGE_REWARD);
       setShowChallengeDialog(false);
       setGameState('game-selection');
     } else {
@@ -392,7 +400,13 @@ export default function MathWhizClient() {
             score={score}
             grade={grade}
             onPlayAgain={handlePlayAgain}
-            onStartBonusRound={() => setGameState('game-selection')}
+            onStartBonusRound={() => {
+              // Ensure they have some time if they are going to the arcade from dashboard
+              if (arcadeTimeAvailable === 0) {
+                setArcadeTimeAvailable(ARCADE_TIME_CHALLENGE_REWARD);
+              }
+              setGameState('game-selection');
+            }}
             difficulty={difficulty}
           />
         );
