@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
@@ -32,7 +33,7 @@ const ARCADE_TIME_PER_CORRECT_ANSWER = 2 * 60; // 2 minutes in seconds
 export default function MathWhizClient() {
   const [gameState, setGameState] = useState<GameState>('home');
   const [problemType, setProblemType] = useState<ProblemType | null>(null);
-  const [difficulty, setDifficulty] = useState(5);
+  const [difficulty, setDifficulty] = useState(4); // Default to Grade 4
   const [score, setScore] = useState(0);
   const [currentProblem, setCurrentProblem] = useState<CurrentProblem | null>(null);
   const [problemNumber, setProblemNumber] = useState(0);
@@ -152,6 +153,20 @@ export default function MathWhizClient() {
     });
   };
 
+  const handleGoToArcade = (selectedDifficulty: number) => {
+    setDifficulty(selectedDifficulty);
+    setIsChallengeLoading(true);
+    setShowChallengeDialog(true);
+    
+    // Generate a quick challenge problem to unlock arcade
+    fetchProblem('number', selectedDifficulty, []).then((problem) => {
+      if (problem) {
+        setChallengeProblem(problem);
+      }
+      setIsChallengeLoading(false);
+    });
+  };
+
   useEffect(() => {
     if (gameState === 'playing' && problemType && problemNumber > 0 && problemNumber < PROBLEMS_PER_ROUND && !isFetchingNext.current && !nextProblemRef.current) {
       isFetchingNext.current = true;
@@ -233,7 +248,7 @@ export default function MathWhizClient() {
     
     if (isCorrect) {
       const isFirstAttempt = !isSecondAttempt;
-      // Points are awarded on both first and second attempt as per user request
+      // Points (10 per problem) are awarded on both first and second attempt as per user request
       setScore(prevScore => prevScore + (100 / PROBLEMS_PER_ROUND));
       setFeedback({ type: 'correct', message: 'Great job!' });
       setShowPracticeDialog(false);
@@ -265,27 +280,6 @@ export default function MathWhizClient() {
       }
     }
   };
-
-  const handleGoToArcade = (challengeDifficulty: number) => {
-    if (arcadeTimeAvailable <= 0) {
-      toast({
-        variant: 'destructive',
-        title: "No Arcade Time!",
-        description: "Answer math questions correctly to earn time in the arcade."
-      });
-      return;
-    }
-    setIsChallengeLoading(true);
-    setShowChallengeDialog(true);
-    fetchProblem('word', challengeDifficulty, []).then((problem) => {
-      if (problem) {
-        setChallengeProblem(problem);
-      } else {
-        setShowChallengeDialog(false);
-      }
-      setIsChallengeLoading(false);
-    });
-  }
 
   const handleChallengeSubmit = (userAnswerStr: string) => {
     if (!challengeProblem) return;

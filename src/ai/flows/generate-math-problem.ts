@@ -14,7 +14,7 @@ import {evaluate} from 'mathjs';
 
 const GenerateMathProblemInputSchema = z.object({
   problemType: z.enum(['word']).describe('The type of math problem to generate.'),
-  difficulty: z.number().int().min(1).max(13).describe('The difficulty level of the problem (1-13). 1 is Kindergarten, 2 is 1st Grade, ..., 13 is 12th Grade.'),
+  difficulty: z.number().int().min(0).max(12).describe('The difficulty level of the problem (0-12). 0 is Kindergarten, 1 is 1st Grade, ..., 12 is 12th Grade.'),
   previousQuestions: z.array(z.string()).describe('A list of questions that have already been generated in this round.'),
 });
 export type GenerateMathProblemInput = z.infer<typeof GenerateMathProblemInputSchema>;
@@ -54,23 +54,23 @@ const generateMathProblemPrompt = ai.definePrompt({
   output: {schema: GenerateMathProblemOutputSchema},
   tools: [calculatorTool],
   prompt: `You are an AI that generates math problems for students.
-Generate a word problem with a difficulty of {{difficulty}} out of 13.
+Generate a word problem with a difficulty level of {{difficulty}} (where 0 is Kindergarten, 1 is 1st Grade, ..., 12 is 12th Grade).
 The problem must have a single numerical answer.
 
 The difficulty corresponds to the student's grade level:
-- Difficulty 1: Kindergarten (Basic counting, identifying numbers 1-10, simple shapes).
-- Difficulty 2 (1st Grade): Basic addition and subtraction within 20.
-- Difficulty 3 (2nd Grade): Two-digit addition and subtraction, introduction to multiplication.
-- Difficulty 4 (3rd Grade): Multiplication and division facts, simple fractions.
-- Difficulty 5 (4th Grade): Multi-digit multiplication, division with remainders, fraction equivalence.
-- Difficulty 6 (5th Grade): Operations with fractions and decimals.
-- Difficulty 7 (6th Grade): Ratios, percentages, and introduction to integers and basic expressions.
-- Difficulty 8 (7th Grade): Proportional relationships, operations with rational numbers, simple linear equations.
-- Difficulty 9 (8th Grade): More complex linear equations, functions, and introduction to geometry (Pythagorean theorem).
-- Difficulty 10 (9th Grade): Systems of linear equations, quadratic equations, and basic geometry.
-- Difficulty 11 (10th Grade): Polynomials, advanced functions, and basic trigonometry.
-- Difficulty 12 (11th Grade): Complex numbers, advanced trigonometry, matrices, and series.
-- Difficulty 13 (12th Grade): Limits, derivatives, integrals, and advanced probability/statistics.
+- Difficulty 0: Kindergarten (Basic counting, identifying numbers 1-10, simple shapes).
+- Difficulty 1 (1st Grade): Basic addition and subtraction within 20.
+- Difficulty 2 (2nd Grade): Two-digit addition and subtraction, introduction to multiplication.
+- Difficulty 3 (3rd Grade): Multiplication and division facts, simple fractions.
+- Difficulty 4 (4th Grade): Multi-digit multiplication, division with remainders, fraction equivalence.
+- Difficulty 5 (5th Grade): Operations with fractions and decimals.
+- Difficulty 6 (6th Grade): Ratios, percentages, and introduction to integers and basic expressions.
+- Difficulty 7 (7th Grade): Proportional relationships, operations with rational numbers, simple linear equations.
+- Difficulty 8 (8th Grade): More complex linear equations, functions, and introduction to geometry (Pythagorean theorem).
+- Difficulty 9 (9th Grade): Systems of linear equations, quadratic equations, and basic geometry.
+- Difficulty 10 (10th Grade): Polynomials, advanced functions, and basic trigonometry.
+- Difficulty 11 (11th Grade): Complex numbers, advanced trigonometry, matrices, and series.
+- Difficulty 12 (12th Grade): Limits, derivatives, integrals, and advanced probability/statistics.
 
 Do not repeat any of these previous questions:
 {{#if previousQuestions}}

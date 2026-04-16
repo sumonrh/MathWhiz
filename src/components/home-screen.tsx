@@ -19,7 +19,7 @@ interface HomeScreenProps {
 }
 
 export default function HomeScreen({ onStartGame, onGoToArcade, onSetTimer, sessionTimeLeft, arcadeTimeAvailable }: HomeScreenProps) {
-  const [difficulty, setDifficulty] = useState(5);
+  const [difficulty, setDifficulty] = useState(4); // Default to Grade 4
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -28,13 +28,13 @@ export default function HomeScreen({ onStartGame, onGoToArcade, onSetTimer, sess
   };
 
   const getDifficultyLabel = (val: number) => {
-    if (val === 1) return 'K';
-    return `G${val - 1}`;
+    if (val === 0) return 'K';
+    return `G${val}`;
   };
 
   const getFullDifficultyLabel = (val: number) => {
-    if (val === 1) return 'Kindergarten';
-    return `Grade ${val - 1}`;
+    if (val === 0) return 'Kindergarten';
+    return `Grade ${val}`;
   };
 
   return (
@@ -107,8 +107,8 @@ export default function HomeScreen({ onStartGame, onGoToArcade, onSetTimer, sess
                  </div>
             </div>
             <Slider 
-                min={1} 
-                max={13} 
+                min={0} 
+                max={12} 
                 step={1} 
                 value={[difficulty]} 
                 onValueChange={(value) => setDifficulty(value[0])}
