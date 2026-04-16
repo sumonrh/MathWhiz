@@ -16,87 +16,92 @@ export interface GenerateHangmanWordActionInput {
 
 function generateNumberProblem(difficulty: number, previousQuestions: string[]): GenerateMathProblemOutput {
   let question = '';
-  let answer: number | string;
+  let answer: string = '';
 
-  for (let i = 0; i < 20; i++) {
+  const num = (max: number, min = 1) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+  for (let i = 0; i < 50; i++) {
     let tempQuestion = '';
-    let tempAnswer;
-    
-    const num = (max: number, min = 1) => Math.floor(Math.random() * (max - min + 1)) + min;
+    let tempAnswer: any;
 
     try {
       if (difficulty === 0) { // Kindergarten
-        const num1 = num(5);
-        const num2 = num(5);
-        tempQuestion = `${num1} + ${num2}`;
+        const n1 = num(5);
+        const n2 = num(5);
+        tempQuestion = `${n1} + ${n2}`;
       } else if (difficulty === 1) { // Grade 1
-        const num1 = num(15);
-        const num2 = num(15);
-        tempQuestion = `${num1} + ${num2}`;
+        tempQuestion = `${num(10, 5)} + ${num(10, 1)}`;
       } else if (difficulty === 2) { // Grade 2
-        const num1 = num(50, 10);
-        const num2 = num(50, 10);
-        tempQuestion = num1 > num2 ? `${num1} - ${num2}` : `${num2} - ${num1}`;
+        tempQuestion = `${num(50, 20)} - ${num(19, 5)}`;
       } else if (difficulty === 3) { // Grade 3
-        const num1 = num(12, 2);
-        const num2 = num(12, 2);
-        tempQuestion = `${num1} * ${num2}`;
+        tempQuestion = `${num(12, 3)} * ${num(10, 2)}`;
       } else if (difficulty === 4) { // Grade 4
-        const num2 = num(12, 2);
-        const multiplier = num(15, 5);
-        tempQuestion = `${num2 * multiplier} / ${num2}`;
+        const n = num(12, 3);
+        tempQuestion = `${n * num(10, 4)} / ${n}`;
       } else if (difficulty === 5) { // Grade 5
-        const num1 = num(20, 5);
-        const num2 = num(10, 2);
-        const num3 = num(50, 10);
-        tempQuestion = `${num1} * ${num2} + ${num3}`;
-      } else if (difficulty === 6 || difficulty === 7) { // Grade 6-7
-        const num1 = num(30, 10);
-        const num2 = num(20, 5);
-        const num3 = num(10, 2);
-        tempQuestion = `(${num1} + ${num2}) * ${num3} - ${num(50, 10)}`;
-      } else if (difficulty === 8) { // Grade 8: Squares and Roots
-        const n = num(15, 5);
-        tempQuestion = `sqrt(${n * n}) + ${num(25, 10)}`;
-      } else if (difficulty === 9) { // Grade 9: Algebra focus
-        const a = num(10, 2);
-        const b = num(50, 10);
-        tempQuestion = `${a} * (5^2 - 15) + ${b}`;
-      } else if (difficulty === 10) { // Grade 10: Geometry/Trig vibes
-        const a = num(10, 3);
-        const b = num(10, 3);
-        tempQuestion = `sqrt(${a * a} + ${b * b})`; // Only valid if perfect square
-        tempAnswer = evaluate(tempQuestion);
-        if (!Number.isInteger(tempAnswer)) {
-            tempQuestion = `(${a}^2 + ${b}^2) * 2 - ${num(20, 1)}`;
-        }
-      } else if (difficulty >= 11) { // Grade 11-12: Logs and powers
-        const base = num(4, 2);
+        tempQuestion = `${num(20, 10)} * ${num(5)} + ${num(50, 10)}`;
+      } else if (difficulty === 6) { // Grade 6: Fractions/Decimals focus
+        const d1 = num(10, 1) / 2;
+        const d2 = num(10, 1) / 2;
+        tempQuestion = `${d1} + ${d2}`;
+      } else if (difficulty === 7) { // Grade 7: Basic Algebra
+        const x = num(15, 5);
+        const a = num(5, 2);
+        const b = num(20, 1);
+        const c = a * x + b;
+        tempQuestion = `Solve for x: ${a}x + ${b} = ${c}`;
+        tempAnswer = x;
+      } else if (difficulty === 8) { // Grade 8: Powers & Roots
+        const n = num(15, 4);
+        tempQuestion = `sqrt(${n * n}) + 2^3`;
+      } else if (difficulty === 9) { // Grade 9: Algebra I (Quadratics/Distributive)
+        const x = num(10, 2);
+        const a = num(5, 2);
+        const b = num(10, 5);
+        tempQuestion = `${a}(x + ${b}) where x = ${x}`;
+        tempAnswer = a * (x + b);
+      } else if (difficulty === 10) { // Grade 10: Geometry/Trig (Pythagorean)
+        const a = 3 * num(3);
+        const b = 4 * num(3);
+        // We know 3,4,5 is a triple. 3k, 4k, 5k is too.
+        tempQuestion = `Find c if a=${a}, b=${b} in a^2+b^2=c^2`;
+        tempAnswer = Math.sqrt(a*a + b*b);
+      } else if (difficulty === 11) { // Grade 11: Logarithms/Exponents
+        const base = num(5, 2);
         const exp = num(4, 2);
         const val = Math.pow(base, exp);
-        const multiplier = num(10, 2);
-        tempQuestion = `log(${val}, ${base}) * ${multiplier} + 5^2`;
+        tempQuestion = `log(${val}, ${base}) + 2^4`;
+        tempAnswer = exp + 16;
+      } else if (difficulty === 12) { // Grade 12: Calculus (Basic Derivative evaluation)
+        const x = num(5, 2);
+        const coeff = num(5, 2);
+        // f(x) = coeff * x^2 -> f'(x) = 2 * coeff * x
+        tempQuestion = `f(x) = ${coeff}x^2. Find f'(${x})`;
+        tempAnswer = 2 * coeff * x;
       }
 
       if (tempQuestion && !previousQuestions.includes(tempQuestion)) {
+        if (tempAnswer === undefined) {
           tempAnswer = evaluate(tempQuestion);
-          if (Number.isInteger(tempAnswer) && tempAnswer >= 0) {
-              question = tempQuestion;
-              answer = tempAnswer.toString();
-              break; 
-          }
+        }
+        
+        if (typeof tempAnswer === 'number' && Number.isInteger(tempAnswer)) {
+          question = tempQuestion;
+          answer = tempAnswer.toString();
+          break;
+        }
       }
     } catch (e) {
-      // Ignore invalid expressions
+      continue;
     }
   }
 
   if (!question) {
-    question = difficulty > 5 ? '12 * 12 + 10' : '5 + 5';
-    answer = evaluate(question).toString();
+    question = difficulty > 8 ? "Solve for x: 2x = 24" : "10 + 10";
+    answer = difficulty > 8 ? "12" : "20";
   }
 
-  return { question, answer: answer.toString() };
+  return { question, answer };
 }
 
 export async function generateMathProblemAction(input: GenerateMathProblemActionInput): Promise<{ success: boolean; data: GenerateMathProblemOutput }> {
@@ -117,8 +122,8 @@ export async function generateMathProblemAction(input: GenerateMathProblemAction
     return { 
       success: true, 
       data: {
-        question: "If a box has 12 rows of 12 apples, and you take away 20, how many are left?",
-        answer: "124"
+        question: "If a parabolic arch follows y = -x^2 + 16, what is the distance between its roots?",
+        answer: "8"
       } 
     };
   }

@@ -14,7 +14,7 @@ import {evaluate} from 'mathjs';
 
 const GenerateMathProblemInputSchema = z.object({
   problemType: z.enum(['word']).describe('The type of math problem to generate.'),
-  difficulty: z.number().int().min(0).max(12).describe('The difficulty level of the problem (0-12). 0 is Kindergarten, 1 is 1st Grade, ..., 12 is 12th Grade.'),
+  difficulty: z.number().int().min(0).max(12).describe('The difficulty level of the problem (0-12). 0 is Kindergarten, 12 is 12th Grade.'),
   previousQuestions: z.array(z.string()).describe('A list of questions that have already been generated in this round.'),
 });
 export type GenerateMathProblemInput = z.infer<typeof GenerateMathProblemInputSchema>;
@@ -53,30 +53,31 @@ const generateMathProblemPrompt = ai.definePrompt({
   input: {schema: GenerateMathProblemInputSchema},
   output: {schema: GenerateMathProblemOutputSchema},
   tools: [calculatorTool],
-  prompt: `You are an AI that generates math problems for students.
-Generate a word problem with a difficulty level of {{difficulty}} (where 0 is Kindergarten, 1 is 1st Grade, ..., 12 is 12th Grade).
+  prompt: `You are an expert AI Math Educator. Your task is to generate one unique math word problem for a student at Grade Level {{difficulty}}.
 
-CRITICAL REQUIREMENT FOR HIGH DIFFICULTY (GRADES 9-12):
-For difficulty levels 9, 10, 11, and 12, the problem MUST involve advanced high-school level mathematics. 
-- DO NOT generate simple arithmetic (addition/multiplication) for these grades.
-- Use concepts like: Polynomials, Logarithms, Trigonometry (SOHCAHTOA, Law of Sines/Cosines), Complex Numbers, Limits, Derivatives, or Advanced Statistics/Probability.
-- Ensure the problem context is mature and appropriate for a high school student.
-- The final answer must still be a single integer or a clean decimal.
+STRICT DIFFICULTY PROTOCOL (DO NOT DEVIATE):
 
-The difficulty corresponds to the student's grade level:
-- Difficulty 0: Kindergarten (Basic counting, identifying numbers 1-10, simple shapes).
-- Difficulty 1 (1st Grade): Basic addition and subtraction within 20.
-- Difficulty 2 (2nd Grade): Two-digit addition and subtraction, introduction to multiplication.
-- Difficulty 3 (3rd Grade): Multiplication and division facts, simple fractions.
-- Difficulty 4 (4th Grade): Multi-digit multiplication, division with remainders, fraction equivalence.
-- Difficulty 5 (5th Grade): Operations with fractions and decimals.
-- Difficulty 6 (6th Grade): Ratios, percentages, and introduction to integers.
-- Difficulty 7 (7th Grade): Proportional relationships, operations with rational numbers, simple linear equations.
-- Difficulty 8 (8th Grade): More complex linear equations, functions, Pythagorean theorem.
-- Difficulty 9 (9th Grade): Algebra I (Systems of linear equations, quadratic equations).
-- Difficulty 10 (10th Grade): Geometry & Algebra II (Polynomials, advanced functions, trigonometry).
-- Difficulty 11 (11th Grade): Pre-Calculus (Complex numbers, matrices, logarithms).
-- Difficulty 12 (12th Grade): Calculus & Statistics (Limits, basic derivatives/integrals, advanced probability).
+GRADES 9-12 (ZERO TOLERANCE FOR ARITHMETIC):
+- For difficulty 9, 10, 11, and 12, the problem MUST involve advanced high-school math.
+- ABSOLUTELY NO simple addition, subtraction, multiplication, or division problems (e.g., "If Joe has 5 apples...").
+- Grade 9 (Algebra I): Systems of equations, factoring quadratics, slope-intercept word problems.
+- Grade 10 (Geometry/Algebra II): Volume/Surface area of complex shapes, properties of circles, or exponential growth/decay.
+- Grade 11 (Pre-Calculus): Trigonometric functions (sine/cosine waves), logarithms, or sequences and series.
+- Grade 12 (Calculus/Stats): Limits, derivatives of polynomials, or conditional probability (Bayes' Theorem).
+
+GRADES 6-8 (MIDDLE SCHOOL):
+- Ratios, proportions, percentages, and multi-step algebraic expressions.
+- Grade 8 MUST include Pythagorean theorem or basic linear functions.
+
+GRADES 1-5 (ELEMENTARY):
+- Age-appropriate operations (addition, subtraction, multiplication, division, fractions, decimals).
+
+GRADE 0 (KINDERGARTEN):
+- Simple counting, comparing sizes, or basic identifying of numbers under 20.
+
+Answer Requirement:
+- The final answer must be a single number (integer or clean decimal).
+- Use the 'calculator' tool to verify your math before returning the output.
 
 Do not repeat any of these previous questions:
 {{#if previousQuestions}}
@@ -87,9 +88,7 @@ Do not repeat any of these previous questions:
 (No previous questions)
 {{/if}}
 
-Use the calculator tool to find the correct answer for the question you generate.
-Return the question and the answer.
-`,
+Return the question and the verified numerical answer.`,
 });
 
 const generateMathProblemFlow = ai.defineFlow(
@@ -103,13 +102,12 @@ const generateMathProblemFlow = ai.defineFlow(
     while (attempts < 3) {
       const {output} = await generateMathProblemPrompt(input);
       if (output && output.answer && output.question) {
-        // Additional validation to ensure the answer is purely numeric
         if (/^-?\d+(\.\d+)?$/.test(output.answer.trim())) {
            return output;
         }
       }
       attempts++;
     }
-    throw new Error('Failed to generate a valid word problem after 3 attempts.');
+    throw new Error('Failed to generate a valid high-level problem after 3 attempts.');
   }
 );
