@@ -1,6 +1,7 @@
+
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, Lightbulb, Award } from 'lucide-react';
@@ -12,6 +13,7 @@ interface HangmanGameProps {
 
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz'.split('');
 const MAX_INCORRECT_GUESSES = 6;
+const STORAGE_KEY = 'math_whiz_hangman_used_words';
 
 const HangmanDrawing = ({ numberOfGuesses }: { numberOfGuesses: number }) => {
   const HEAD = (
@@ -53,38 +55,71 @@ const HangmanGame = ({ onGameEnd }: HangmanGameProps) => {
     const [guessedLetters, setGuessedLetters] = useState<string[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [difficulty, setDifficulty] = useState(5); // Can be adjusted
+    const [usedWords, setUsedWords] = useState<string[]>([]);
+    
+    // Load used words from storage on mount
+    useEffect(() => {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+            try {
+                setUsedWords(JSON.parse(stored));
+            } catch (e) {
+                console.error('Failed to parse used words', e);
+            }
+        }
+    }, []);
 
     const incorrectGuesses = guessedLetters.filter(letter => !word.includes(letter));
     const isLoser = incorrectGuesses.length >= MAX_INCORRECT_GUESSES;
-    const isWinner = word.split('').every(letter => guessedLetters.includes(letter));
+    const isWinner = word.length > 0 && word.split('').every(letter => guessedLetters.includes(letter));
     const isGameOver = isWinner || isLoser;
 
     const fetchWord = useCallback(async () => {
         setIsLoading(true);
         setGuessedLetters([]);
-        const { success, data } = await generateHangmanWordAction({ difficulty });
+        
+        // Get fresh usedWords from state
+        const currentUsed = usedWords;
+        
+        const { success, data } = await generateHangmanWordAction({ 
+            difficulty,
+            previousWords: currentUsed 
+        });
+
         if (success && data) {
-            setWord(data.word.toLowerCase());
+            const newWord = data.word.toLowerCase();
+            setWord(newWord);
             setHint(data.hint);
+            
+            // Update used words and save to storage
+            const updatedUsed = [...currentUsed, newWord];
+            setUsedWords(updatedUsed);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedUsed));
         } else {
             // Fallback
             setWord('hangman');
             setHint('The name of this game');
         }
         setIsLoading(false);
-    }, [difficulty]);
+    }, [difficulty, usedWords]);
 
+    // Initial fetch
+    const hasFetched = useRef(false);
     useEffect(() => {
-        fetchWord();
+        if (!hasFetched.current) {
+            fetchWord();
+            hasFetched.current = true;
+        }
     }, [fetchWord]);
 
     const handleGuess = useCallback((letter: string) => {
-        if (guessedLetters.includes(letter) || isGameOver) return;
+        if (guessedLetters.includes(letter) || isGameOver || isLoading) return;
         setGuessedLetters(currentLetters => [...currentLetters, letter]);
-    }, [guessedLetters, isGameOver]);
+    }, [guessedLetters, isGameOver, isLoading]);
     
     useEffect(() => {
         const handler = (e: KeyboardEvent) => {
+            if (isLoading) return;
             const key = e.key.toLowerCase();
             if (key.match(/^[a-z]$/)) {
                 e.preventDefault();
@@ -95,7 +130,7 @@ const HangmanGame = ({ onGameEnd }: HangmanGameProps) => {
         return () => {
             document.removeEventListener('keypress', handler);
         };
-    }, [handleGuess]);
+    }, [handleGuess, isLoading]);
 
     if (isLoading) {
         return (

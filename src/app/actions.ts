@@ -1,8 +1,10 @@
+
 'use server';
 
 import { generateMathProblem as generateWordProblem, type GenerateMathProblemOutput } from '@/ai/flows/generate-math-problem';
 import { generateHangmanWord, type GenerateHangmanWordOutput } from '@/ai/flows/generate-hangman-word';
 import { evaluate } from 'mathjs';
+import hangmanData from '@/lib/hangman-data.json';
 
 export interface GenerateMathProblemActionInput {
   problemType: 'number' | 'word';
@@ -12,6 +14,7 @@ export interface GenerateMathProblemActionInput {
 
 export interface GenerateHangmanWordActionInput {
   difficulty: number;
+  previousWords?: string[];
 }
 
 function generateNumberProblem(difficulty: number, previousQuestions: string[]): GenerateMathProblemOutput {
@@ -130,9 +133,22 @@ export async function generateMathProblemAction(input: GenerateMathProblemAction
 }
 
 export async function generateHangmanWordAction(input: GenerateHangmanWordActionInput): Promise<{ success: boolean; data: GenerateHangmanWordOutput }> {
+    // 1. Try to get a word from the predefined database first
+    const previousWords = input.previousWords || [];
+    const availableFromDb = hangmanData.filter(item => 
+      item.difficulty === input.difficulty && !previousWords.includes(item.word.toLowerCase())
+    );
+
+    if (availableFromDb.length > 0) {
+      const randomItem = availableFromDb[Math.floor(Math.random() * availableFromDb.length)];
+      return { success: true, data: { word: randomItem.word, hint: randomItem.hint } };
+    }
+
+    // 2. Fallback to AI if database is exhausted or empty for this level
     try {
         const result = await generateHangmanWord({
             difficulty: input.difficulty,
+            previousWords: input.previousWords,
         });
         return { success: true, data: result };
     } catch (error) {
