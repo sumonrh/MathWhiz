@@ -36,6 +36,11 @@ const TicTacToe = ({ onGameEnd }: TicTacToeProps) => {
   const winner = calculateWinner(board);
   const isDraw = !winner && board.every(square => square !== null);
 
+  // Randomize first player on mount to avoid hydration mismatch
+  useEffect(() => {
+    setXIsNext(Math.random() < 0.5);
+  }, []);
+
   const handleClick = useCallback((i: number) => {
     if (winner || isDraw || board[i] || isBotThinking) {
       return;
@@ -68,7 +73,7 @@ const TicTacToe = ({ onGameEnd }: TicTacToeProps) => {
 
   const handleReset = () => {
     setBoard(Array(9).fill(null));
-    setXIsNext(true);
+    setXIsNext(Math.random() < 0.5);
     setIsBotThinking(false);
   };
   
