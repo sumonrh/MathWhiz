@@ -14,15 +14,15 @@ const Square = ({ value, onClick, disabled }: { value: 'X' | 'O' | null, onClick
   return (
     <button
       className={cn(
-        "flex items-center justify-center w-20 h-20 md:w-24 md:h-24 bg-secondary rounded-lg text-4xl md:text-5xl font-bold transition-all",
+        "flex items-center justify-center aspect-square w-full bg-secondary rounded-lg text-3xl md:text-5xl font-bold transition-all",
         !value && !disabled && "hover:bg-primary/10 active:scale-95",
         disabled && "cursor-default"
       )}
       onClick={onClick}
       disabled={disabled || !!value}
     >
-      {value === 'X' && <X className="w-12 h-12 text-blue-500 animate-in zoom-in-50 duration-300" />}
-      {value === 'O' && <Circle className="w-10 h-10 text-red-500 animate-in zoom-in-50 duration-300" />}
+      {value === 'X' && <X className="w-8 h-8 md:w-12 md:h-12 text-blue-500 animate-in zoom-in-50 duration-300" />}
+      {value === 'O' && <Circle className="w-6 h-6 md:w-10 md:h-10 text-red-500 animate-in zoom-in-50 duration-300" />}
     </button>
   );
 };
@@ -102,9 +102,9 @@ const TicTacToe = ({ onGameEnd }: TicTacToeProps) => {
   return (
     <Card className="w-full shadow-lg border-2 border-primary/20 animate-in fade-in-50">
       <CardHeader>
-        <CardTitle className="font-headline text-3xl">Tic-Tac-Toe</CardTitle>
+        <CardTitle className="font-headline text-2xl md:text-3xl">Tic-Tac-Toe</CardTitle>
         <CardDescription>A classic game of Xs and Os.</CardDescription>
-        <div className="flex justify-center gap-2 mt-4">
+        <div className="flex flex-wrap justify-center gap-2 mt-4">
           <Button 
             variant={isSinglePlayer ? "default" : "outline"} 
             size="sm" 
@@ -125,11 +125,11 @@ const TicTacToe = ({ onGameEnd }: TicTacToeProps) => {
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="space-y-6 flex flex-col items-center text-center">
-        <div className="bg-muted p-3 rounded-lg font-semibold text-xl h-16 w-full max-w-[300px] flex items-center justify-center border-2 border-transparent">
+      <CardContent className="space-y-6 flex flex-col items-center text-center px-4">
+        <div className="bg-muted p-3 rounded-lg font-semibold text-lg h-16 w-full max-w-[300px] flex items-center justify-center border-2 border-transparent">
             {getStatus()}
         </div>
-        <div className="grid grid-cols-3 gap-2 p-4 bg-background/50 rounded-2xl shadow-inner border border-muted">
+        <div className="grid grid-cols-3 gap-3 p-4 bg-background/50 rounded-2xl shadow-inner border border-muted w-full max-w-[320px] mx-auto">
           {board.map((_, i) => (
             <Square 
               key={i} 
@@ -142,9 +142,9 @@ const TicTacToe = ({ onGameEnd }: TicTacToeProps) => {
         <div className='flex gap-4 pt-4'>
             <Button onClick={handleReset} variant="secondary">
                 <RotateCcw className="mr-2 h-4 w-4" />
-                Reset Game
+                Reset
             </Button>
-            <Button onClick={onGameEnd} variant="outline">Back to Arcade</Button>
+            <Button onClick={onGameEnd} variant="outline">Arcade</Button>
         </div>
       </CardContent>
     </Card>
