@@ -20,6 +20,8 @@ interface PracticeDialogProps {
   onClose: () => void;
   problem: CurrentProblem;
   onAnswerSubmit: (answer: string) => void;
+  showExplanation: boolean;
+  setShowExplanation: (show: boolean) => void;
 }
 
 export function PracticeDialog({
@@ -27,15 +29,15 @@ export function PracticeDialog({
   onClose,
   problem,
   onAnswerSubmit,
+  showExplanation,
+  setShowExplanation
 }: PracticeDialogProps) {
   const [answer, setAnswer] = useState('');
-  const [showExplanation, setShowExplanation] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   
   useEffect(() => {
     if (isOpen) {
       setAnswer('');
-      setShowExplanation(false);
       setTimeout(() => inputRef.current?.focus(), 100);
     }
   }, [isOpen]);

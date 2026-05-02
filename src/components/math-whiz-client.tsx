@@ -68,6 +68,7 @@ export default function MathWhizClient() {
   const [feedback, setFeedback] = useState<{ type: 'correct' | 'incorrect'; message: string } | null>(null);
   const [grade, setGrade] = useState('');
   const [showPracticeDialog, setShowPracticeDialog] = useState(false);
+  const [showPracticeExplanation, setShowPracticeExplanation] = useState(false);
   const [isSecondAttempt, setIsSecondAttempt] = useState(false);
   const [showChallengeDialog, setShowChallengeDialog] = useState(false);
   const [challengeProblem, setChallengeProblem] = useState<CurrentProblem | null>(null);
@@ -298,6 +299,7 @@ export default function MathWhizClient() {
       setScore(prevScore => prevScore + (100 / PROBLEMS_PER_ROUND));
       setFeedback({ type: 'correct', message: 'Great job!' });
       setShowPracticeDialog(false);
+      setShowPracticeExplanation(false);
       
       const isFirstAttempt = !isSecondAttempt;
       if (isFirstAttempt) {
@@ -314,21 +316,23 @@ export default function MathWhizClient() {
 
     } else { 
       if (isSecondAttempt) {
-        setFeedback({ type: 'incorrect', message: `The correct answer was ${currentProblem.answer}` });
-        setShowPracticeDialog(false);
-        setTimeout(() => {
-          proceedToNextProblem();
-        }, 1500);
+        setShowPracticeExplanation(true);
       } else {
         setIsSecondAttempt(true);
+        setShowPracticeExplanation(false);
         setShowPracticeDialog(true);
       }
     }
   };
 
   const handleClosePractice = () => {
+    const wasExplanation = showPracticeExplanation;
     setShowPracticeDialog(false);
-    if (currentProblem && !feedback) {
+    setShowPracticeExplanation(false);
+
+    if (isSecondAttempt || wasExplanation) {
+       proceedToNextProblem();
+    } else if (currentProblem && !feedback) {
       setFeedback({ type: 'incorrect', message: `The correct answer was ${currentProblem.answer}` });
       setTimeout(() => {
         proceedToNextProblem();
@@ -382,6 +386,8 @@ export default function MathWhizClient() {
                 onClose={handleClosePractice}
                 problem={currentProblem}
                 onAnswerSubmit={handleAnswerSubmit}
+                showExplanation={showPracticeExplanation}
+                setShowExplanation={setShowPracticeExplanation}
               />
             )}
           </>
