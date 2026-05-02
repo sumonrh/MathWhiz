@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview Generates math problems (word) using an AI model.
+ * @fileOverview Generates math problems (word) using an AI model with verified calculations.
  *
  * - generateMathProblem - A function that generates a math problem.
  * - GenerateMathProblemInput - The input type for the generateMathProblem function.
@@ -25,28 +25,32 @@ const GenerateMathProblemOutputSchema = z.object({
 });
 export type GenerateMathProblemOutput = z.infer<typeof GenerateMathProblemOutputSchema>;
 
+/**
+ * A tool that the AI can use to perform exact calculations.
+ */
+const calculatorTool = ai.defineTool(
+  {
+    name: 'calculator',
+    description: 'A simple calculator to evaluate mathematical expressions. Use it to get the absolute correct answer for the problem you generate.',
+    inputSchema: z.object({
+      expression: z.string().describe('The mathematical expression to evaluate (e.g., "sqrt(144) + 5").'),
+    }),
+    outputSchema: z.string(),
+  },
+  async (input) => {
+    try {
+      // Use mathjs to evaluate the expression
+      const result = evaluate(input.expression);
+      return result.toString();
+    } catch (e) {
+      return 'Invalid expression';
+    }
+  }
+);
+
 export async function generateMathProblem(input: GenerateMathProblemInput): Promise<GenerateMathProblemOutput> {
   return generateMathProblemFlow(input);
 }
-
-const calculatorTool = ai.defineTool(
-    {
-      name: 'calculator',
-      description: 'A simple calculator to evaluate mathematical expressions. Use it to get the answer for the problem you generate.',
-      inputSchema: z.object({
-        expression: z.string().describe('The mathematical expression to evaluate.'),
-      }),
-      outputSchema: z.string(),
-    },
-    async (input) => {
-      try {
-        return evaluate(input.expression).toString();
-      } catch (e) {
-        return 'Invalid expression';
-      }
-    }
-);
-
 
 const generateMathProblemPrompt = ai.definePrompt({
   name: 'generateMathProblemPrompt',
@@ -55,29 +59,20 @@ const generateMathProblemPrompt = ai.definePrompt({
   tools: [calculatorTool],
   prompt: `You are an expert AI Math Educator. Your task is to generate one unique math word problem for a student at Grade Level {{difficulty}}.
 
-STRICT DIFFICULTY PROTOCOL (DO NOT DEVIATE):
+STRICT DIFFICULTY PROTOCOL:
+GRADES 9-12 (ADVANCED):
+- MUST involve advanced high-school math (Algebra II, Trig, Pre-Calc, Calculus).
+- ABSOLUTELY NO simple arithmetic.
+- Grade 12: Limits, derivatives, or complex probability.
 
-GRADES 9-12 (ZERO TOLERANCE FOR ARITHMETIC):
-- For difficulty 9, 10, 11, and 12, the problem MUST involve advanced high-school math.
-- ABSOLUTELY NO simple addition, subtraction, multiplication, or division problems (e.g., "If Joe has 5 apples...").
-- Grade 9 (Algebra I): Systems of equations, factoring quadratics, slope-intercept word problems.
-- Grade 10 (Geometry/Algebra II): Volume/Surface area of complex shapes, properties of circles, or exponential growth/decay.
-- Grade 11 (Pre-Calculus): Trigonometric functions (sine/cosine waves), logarithms, or sequences and series.
-- Grade 12 (Calculus/Stats): Limits, derivatives of polynomials, or conditional probability (Bayes' Theorem).
+GRADES 1-8:
+- Age-appropriate operations (fractions, ratios, basic algebra).
 
-GRADES 6-8 (MIDDLE SCHOOL):
-- Ratios, proportions, percentages, and multi-step algebraic expressions.
-- Grade 8 MUST include Pythagorean theorem or basic linear functions.
-
-GRADES 1-5 (ELEMENTARY):
-- Age-appropriate operations (addition, subtraction, multiplication, division, fractions, decimals).
-
-GRADE 0 (KINDERGARTEN):
-- Simple counting, comparing sizes, or basic identifying of numbers under 20.
-
-Answer Requirement:
-- The final answer must be a single number (integer or clean decimal).
-- Use the 'calculator' tool to verify your math before returning the output.
+VERIFICATION REQUIREMENT:
+- You MUST use the 'calculator' tool to solve the problem you create.
+- Do NOT rely on your own mental math. 
+- Ensure the answer you return matches the output from the 'calculator' tool perfectly.
+- The answer must be a single number (integer or clean decimal).
 
 Do not repeat any of these previous questions:
 {{#if previousQuestions}}
@@ -88,7 +83,7 @@ Do not repeat any of these previous questions:
 (No previous questions)
 {{/if}}
 
-Return the question and the verified numerical answer.`,
+Return the question and the tool-verified numerical answer.`,
 });
 
 const generateMathProblemFlow = ai.defineFlow(
@@ -102,12 +97,17 @@ const generateMathProblemFlow = ai.defineFlow(
     while (attempts < 3) {
       const {output} = await generateMathProblemPrompt(input);
       if (output && output.answer && output.question) {
-        if (/^-?\d+(\.\d+)?$/.test(output.answer.trim())) {
-           return output;
+        // Clean the answer to ensure it's a number
+        const cleanAnswer = output.answer.trim().replace(/,/g, '');
+        if (/^-?\d+(\.\d+)?$/.test(cleanAnswer)) {
+           return {
+             question: output.question,
+             answer: cleanAnswer
+           };
         }
       }
       attempts++;
     }
-    throw new Error('Failed to generate a valid high-level problem after 3 attempts.');
+    throw new Error('Failed to generate a valid verified problem after 3 attempts.');
   }
 );
