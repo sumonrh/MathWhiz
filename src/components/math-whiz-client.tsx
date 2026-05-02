@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
@@ -7,7 +6,7 @@ import ProblemScreen from '@/components/problem-screen';
 import Dashboard from '@/components/dashboard';
 import { generateMathProblemAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Sparkles, X, Heart, Sun, Pi, Triangle } from 'lucide-react';
+import { Loader2, Sparkles, Pi, Triangle, Sun } from 'lucide-react';
 import { PracticeDialog } from '@/components/practice-dialog';
 import BonusGame from '@/components/bonus-game';
 import GameSelection from '@/components/game-selection';
@@ -33,6 +32,7 @@ export type GameType = 'soccer' | 'scratch' | 'memory' | 'tictactoe' | 'hangman'
 export interface CurrentProblem {
   question: string;
   answer: string;
+  breakdown: string;
 }
 
 const PROBLEMS_PER_ROUND = 10;

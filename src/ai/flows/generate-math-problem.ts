@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview Generates math problems (word) using an AI model with verified calculations.
+ * @fileOverview Generates math problems (word) using an AI model with verified calculations and step-by-step breakdowns.
  *
  * - generateMathProblem - A function that generates a math problem.
  * - GenerateMathProblemInput - The input type for the generateMathProblem function.
@@ -22,6 +22,7 @@ export type GenerateMathProblemInput = z.infer<typeof GenerateMathProblemInputSc
 const GenerateMathProblemOutputSchema = z.object({
   question: z.string().describe('The math problem question.'),
   answer: z.string().describe('The numerical answer to the question.'),
+  breakdown: z.string().describe('A step-by-step explanation of how to solve the problem, written for a student at the specified grade level.'),
 });
 export type GenerateMathProblemOutput = z.infer<typeof GenerateMathProblemOutputSchema>;
 
@@ -74,6 +75,10 @@ VERIFICATION REQUIREMENT:
 - Ensure the answer you return matches the output from the 'calculator' tool perfectly.
 - The answer must be a single number (integer or clean decimal).
 
+EXPLANATION REQUIREMENT:
+- Provide a clear, step-by-step "breakdown" of how to solve the problem.
+- Use language and concepts appropriate for Grade Level {{difficulty}}.
+
 Do not repeat any of these previous questions:
 {{#if previousQuestions}}
 {{#each previousQuestions}}
@@ -83,7 +88,7 @@ Do not repeat any of these previous questions:
 (No previous questions)
 {{/if}}
 
-Return the question and the tool-verified numerical answer.`,
+Return the question, the tool-verified numerical answer, and the step-by-step breakdown.`,
 });
 
 const generateMathProblemFlow = ai.defineFlow(
@@ -96,13 +101,14 @@ const generateMathProblemFlow = ai.defineFlow(
     let attempts = 0;
     while (attempts < 3) {
       const {output} = await generateMathProblemPrompt(input);
-      if (output && output.answer && output.question) {
+      if (output && output.answer && output.question && output.breakdown) {
         // Clean the answer to ensure it's a number
         const cleanAnswer = output.answer.trim().replace(/,/g, '');
         if (/^-?\d+(\.\d+)?$/.test(cleanAnswer)) {
            return {
              question: output.question,
-             answer: cleanAnswer
+             answer: cleanAnswer,
+             breakdown: output.breakdown
            };
         }
       }
