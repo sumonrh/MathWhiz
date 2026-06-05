@@ -71,7 +71,7 @@ git remote add origin https://github.com/sumonrh/MathWhiz.git
 git push -u origin main
 ```
 
-## 👨‍👩‍👧 task Credits
+## 👨‍👩‍👧 Credits
 
 This app was inspired by a brilliant 3rd-grade student, Arya, who wanted to share the joy of math with kids everywhere.
 
