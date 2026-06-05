@@ -36,8 +36,8 @@
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/YOUR_USERNAME/math-whiz.git
-   cd math-whiz
+   git clone https://github.com/sumonrh/MathWhiz.git
+   cd MathWhiz
    ```
 
 2. Install dependencies:
@@ -60,20 +60,18 @@
 
 ## 📤 Pushing to GitHub
 
-If you are pushing this code for the first time:
+Run the following commands in your terminal to push this project to your repository:
 
-1. Create a new repository on [GitHub](https://github.com/new).
-2. Run the following commands:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit of Math Whiz"
-   git branch -M main
-   git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
-   git push -u origin main
-   ```
+```bash
+git init
+git add .
+git commit -m "Initial commit of Math Whiz"
+git branch -M main
+git remote add origin https://github.com/sumonrh/MathWhiz.git
+git push -u origin main
+```
 
-## 👨‍👩‍👧‍👦 Credits
+## 👨‍👩‍👧 task Credits
 
 This app was inspired by a brilliant 3rd-grade student, Arya, who wanted to share the joy of math with kids everywhere.
 
