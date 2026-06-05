@@ -67,7 +67,8 @@ git init
 git add .
 git commit -m "Initial commit of Math Whiz"
 git branch -M main
-git remote add origin https://github.com/sumonrh/MathWhiz.git
+# If origin already exists, use set-url:
+git remote set-url origin https://github.com/sumonrh/MathWhiz.git || git remote add origin https://github.com/sumonrh/MathWhiz.git
 git push -u origin main
 ```
 
