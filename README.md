@@ -36,7 +36,7 @@
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/sumonrh/math-whiz.git
+   git clone https://github.com/YOUR_USERNAME/math-whiz.git
    cd math-whiz
    ```
 
@@ -57,6 +57,21 @@
    ```
 
 5. Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+## 📤 Pushing to GitHub
+
+If you are pushing this code for the first time:
+
+1. Create a new repository on [GitHub](https://github.com/new).
+2. Run the following commands:
+   ```bash
+   git init
+   git add .
+   git commit -m "Initial commit of Math Whiz"
+   git branch -M main
+   git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
+   git push -u origin main
+   ```
 
 ## 👨‍👩‍👧‍👦 Credits
 
