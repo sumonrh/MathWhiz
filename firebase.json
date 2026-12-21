@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "math-whiz",
     "public": "out",
     "ignore": [
       "firebase.json",
