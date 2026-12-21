@@ -1,9 +1,19 @@
-'use server';
-
-import { generateMathProblem as generateWordProblem, type GenerateMathProblemOutput } from '@/ai/flows/generate-math-problem';
-import { generateHangmanWord, type GenerateHangmanWordOutput } from '@/ai/flows/generate-hangman-word';
+// Offline-capable actions for Android / static export
+// No 'use server' — this file runs client-side in Capacitor WebView.
+// AI word problems are replaced with templated offline word problems so the app works without a server.
 import { evaluate } from 'mathjs';
 import hangmanData from '@/lib/hangman-data.json';
+
+export interface GenerateMathProblemOutput {
+  question: string;
+  answer: string;
+  breakdown: string;
+}
+
+export interface GenerateHangmanWordOutput {
+  word: string;
+  hint: string;
+}
 
 export interface GenerateMathProblemActionInput {
   problemType: 'number' | 'word';
@@ -133,34 +143,158 @@ function generateNumberProblem(difficulty: number, previousQuestions: string[]):
   return { question, answer, breakdown };
 }
 
+function generateOfflineWordProblem(difficulty: number, previousQuestions: string[]): GenerateMathProblemOutput {
+  const num = (max: number, min = 1) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+  for (let i = 0; i < 50; i++) {
+    let tempQuestion = '';
+    let tempAnswer: any;
+    let tempBreakdown = '';
+    let expression = '';
+
+    try {
+      if (difficulty === 0) {
+        const n1 = num(5);
+        const n2 = num(5);
+        tempQuestion = `Lily has ${n1} candies. Her brother gives her ${n2} more candies. How many candies does Lily have now?`;
+        expression = `${n1} + ${n2}`;
+        tempAnswer = n1 + n2;
+        tempBreakdown = `Start with ${n1} candies and count forward ${n2} more. ${n1} + ${n2} = ${tempAnswer}.`;
+      } else if (difficulty === 1) {
+        const n1 = num(10, 5);
+        const n2 = num(10, 1);
+        tempQuestion = `Tom has ${n1} marbles and finds ${n2} more marbles at the park. How many marbles does Tom have altogether?`;
+        expression = `${n1} + ${n2}`;
+        tempAnswer = n1 + n2;
+        tempBreakdown = `Add ${n1} and ${n2}. ${n1} + ${n2} = ${tempAnswer}.`;
+      } else if (difficulty === 2) {
+        const n1 = num(50, 20);
+        const n2 = num(19, 5);
+        tempQuestion = `There are ${n1} students in the school. ${n2} students go home early. How many students are still at school?`;
+        expression = `${n1} - ${n2}`;
+        tempAnswer = n1 - n2;
+        tempBreakdown = `Subtract ${n2} from ${n1}. ${n1} - ${n2} = ${tempAnswer}.`;
+      } else if (difficulty === 3) {
+        const n1 = num(12, 3);
+        const n2 = num(10, 2);
+        tempQuestion = `A box has ${n1} rows with ${n2} chocolates in each row. How many chocolates are there in total?`;
+        expression = `${n1} * ${n2}`;
+        tempAnswer = n1 * n2;
+        tempBreakdown = `Multiply rows by chocolates per row. ${n1} × ${n2} = ${tempAnswer}.`;
+      } else if (difficulty === 4) {
+        const n1 = num(12, 3);
+        const n2 = num(10, 4);
+        const product = n1 * n2;
+        tempQuestion = `A farmer packs ${product} apples equally into boxes of ${n1} apples each. How many boxes does he need?`;
+        expression = `${product} / ${n1}`;
+        tempAnswer = n2;
+        tempBreakdown = `Divide total apples by apples per box. ${product} ÷ ${n1} = ${tempAnswer} because ${n1} × ${tempAnswer} = ${product}.`;
+      } else if (difficulty === 5) {
+        const n1 = num(20, 10);
+        const n2 = num(5);
+        const n3 = num(50, 10);
+        tempQuestion = `Maya buys ${n1} packs of stickers with ${n2} stickers in each pack, then gets ${n3} extra stickers. How many stickers does she have in total?`;
+        expression = `${n1} * ${n2} + ${n3}`;
+        tempAnswer = n1 * n2 + n3;
+        tempBreakdown = `First multiply ${n1} × ${n2} = ${n1 * n2}, then add ${n3}: ${n1 * n2} + ${n3} = ${tempAnswer}.`;
+      } else if (difficulty === 6) {
+        const d1 = num(10, 1) / 2;
+        const d2 = num(10, 1) / 2;
+        tempQuestion = `A recipe needs ${d1} cups of sugar and ${d2} cups of flour mixed together. How many cups in total?`;
+        expression = `${d1} + ${d2}`;
+        tempAnswer = d1 + d2;
+        tempBreakdown = `Add the decimals: ${d1} + ${d2} = ${tempAnswer}.`;
+      } else if (difficulty === 7) {
+        const x = num(15, 5);
+        const a = num(5, 2);
+        const b = num(20, 1);
+        const c = a * x + b;
+        tempQuestion = `A number multiplied by ${a} plus ${b} equals ${c}. What is the number? (Solve ${a}x + ${b} = ${c})`;
+        tempAnswer = x;
+        tempBreakdown = `Subtract ${b} from both sides: ${a}x = ${c - b}. Divide by ${a}: x = ${x}.`;
+      } else if (difficulty === 8) {
+        const n = num(15, 4);
+        tempQuestion = `A puzzle asks: What is the square root of ${n * n} plus 2 to the power of 3?`;
+        expression = `sqrt(${n * n}) + 2^3`;
+        tempAnswer = n + 8;
+        tempBreakdown = `Square root of ${n * n} is ${n}. 2^3 is 8. Then ${n} + 8 = ${tempAnswer}.`;
+      } else if (difficulty === 9) {
+        const x = num(10, 2);
+        const a = num(5, 2);
+        const b = num(10, 5);
+        tempQuestion = `If x = ${x}, what is ${a}(x + ${b})?`;
+        tempAnswer = a * (x + b);
+        tempBreakdown = `Replace x with ${x}: ${a}(${x} + ${b}) = ${a}(${x + b}) = ${tempAnswer}.`;
+      } else if (difficulty === 10) {
+        const aVal = 3 * num(3);
+        const bVal = 4 * num(3);
+        const cVal = Math.sqrt(aVal * aVal + bVal * bVal);
+        tempQuestion = `A right triangle has legs a=${aVal} and b=${bVal}. Using a² + b² = c², what is the hypotenuse c?`;
+        tempAnswer = cVal;
+        tempBreakdown = `Square the legs: ${aVal}²=${aVal * aVal}, ${bVal}²=${bVal * bVal}. Sum = ${aVal * aVal + bVal * bVal}. Square root = ${cVal}.`;
+      } else if (difficulty === 11) {
+        const base = num(5, 2);
+        const exp = num(4, 2);
+        const val = Math.pow(base, exp);
+        tempQuestion = `A science problem: log base ${base} of ${val} plus 2 to the power of 4. What is the result?`;
+        tempAnswer = exp + 16;
+        tempBreakdown = `log_${base}(${val}) = ${exp} because ${base}^${exp} = ${val}. 2^4 = 16. So ${exp} + 16 = ${exp + 16}.`;
+      } else if (difficulty === 12) {
+        const xVal = num(5, 2);
+        const coeff = num(5, 2);
+        tempQuestion = `If f(x) = ${coeff}x², what is the derivative f'(${xVal})?`;
+        tempAnswer = 2 * coeff * xVal;
+        tempBreakdown = `Derivative f'(x) = 2×${coeff}×x = ${2 * coeff}x. Plug x=${xVal}: ${2 * coeff} × ${xVal} = ${tempAnswer}.`;
+      }
+
+      if (tempQuestion && !previousQuestions.includes(tempQuestion)) {
+        if (tempAnswer === undefined && expression) {
+          try { tempAnswer = evaluate(expression); } catch {}
+        }
+        if (typeof tempAnswer === 'number' && Number.isFinite(tempAnswer)) {
+          // Keep integer answers for most difficulties to avoid floating errors
+          const answerStr = Number.isInteger(tempAnswer) ? tempAnswer.toString() : tempAnswer.toString();
+          return { question: tempQuestion, answer: answerStr, breakdown: tempBreakdown };
+        }
+      }
+    } catch {
+      continue;
+    }
+  }
+
+  // Fallback if no unique question found
+  return {
+    question: "If a parabolic arch follows y = -x^2 + 16, what is the distance between its roots?",
+    answer: "8",
+    breakdown: "Roots at y=0: -x^2+16=0 => x^2=16 => x=4 and x=-4. Distance = 4 - (-4) = 8."
+  };
+}
+
 export async function generateMathProblemAction(input: GenerateMathProblemActionInput): Promise<{ success: boolean; data: GenerateMathProblemOutput }> {
   if (input.problemType === 'number') {
     const data = generateNumberProblem(input.difficulty, input.previousQuestions);
     return { success: true, data };
   }
 
+  // Word problems: offline templated generation (works without AI/server)
+  // Try to keep it synchronous but wrap in promise for compatibility
   try {
-    const result = await generateWordProblem({
-        problemType: 'word',
-        difficulty: input.difficulty,
-        previousQuestions: input.previousQuestions
-    });
-    return { success: true, data: result };
+    const data = generateOfflineWordProblem(input.difficulty, input.previousQuestions);
+    return { success: true, data };
   } catch (error) {
     console.error('Error in generateMathProblemAction, returning fallback:', error);
-    return { 
-      success: true, 
+    return {
+      success: true,
       data: {
         question: "If a parabolic arch follows y = -x^2 + 16, what is the distance between its roots?",
         answer: "8",
         breakdown: "The roots are where y=0. -x^2 + 16 = 0 means x^2 = 16. Roots are x=4 and x=-4. The distance between them is 4 - (-4) = 8."
-      } 
+      }
     };
   }
 }
 
 export async function generateHangmanWordAction(input: GenerateHangmanWordActionInput): Promise<{ success: boolean; data: GenerateHangmanWordOutput }> {
-    // 1. Try to get a word from the predefined database first
     const previousWords = input.previousWords || [];
     const availableFromDb = hangmanData.filter(item => 
       item.difficulty === input.difficulty && !previousWords.includes(item.word.toLowerCase())
@@ -171,21 +305,18 @@ export async function generateHangmanWordAction(input: GenerateHangmanWordAction
       return { success: true, data: { word: randomItem.word, hint: randomItem.hint } };
     }
 
-    // 2. Fallback to AI if database is exhausted or empty for this level
-    try {
-        const result = await generateHangmanWord({
-            difficulty: input.difficulty,
-            previousWords: input.previousWords,
-        });
-        return { success: true, data: result };
-    } catch (error) {
-        console.error('Error in generateHangmanWordAction, returning fallback:', error);
-        return {
-            success: true,
-            data: {
-                word: 'banana',
-                hint: 'A yellow fruit',
-            }
-        };
+    // Fallback: try any difficulty if specific level exhausted (offline)
+    const fallbackPool = hangmanData.filter(item => !previousWords.includes(item.word.toLowerCase()));
+    if (fallbackPool.length > 0) {
+      const randomItem = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+      return { success: true, data: { word: randomItem.word, hint: randomItem.hint } };
     }
+
+    return {
+        success: true,
+        data: {
+            word: 'banana',
+            hint: 'A yellow fruit',
+        }
+    };
 }

@@ -1,7 +1,6 @@
-
 {
-  "name": "nextn",
-  "version": "0.1.0",
+  "name": "math-whiz-android",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
@@ -10,9 +9,18 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "cap:init": "npx cap init",
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npx cap sync",
+    "cap:open:android": "npx cap open android",
+    "android:build": "npm run build && npx cap sync android",
+    "android:run": "npm run android:build && npx cap run android"
   },
   "dependencies": {
+    "@capacitor/android": "^8.5.0",
+    "@capacitor/cli": "^8.5.0",
+    "@capacitor/core": "^8.5.0",
     "@genkit-ai/google-genai": "^1.16.3",
     "@genkit-ai/next": "^1.16.3",
     "@hookform/resolvers": "^4.1.3",

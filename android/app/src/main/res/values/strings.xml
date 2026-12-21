@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Math Whiz</string>
+    <string name="title_activity_main">Math Whiz</string>
+    <string name="package_name">com.sumonrh.mathwhiz</string>
+    <string name="custom_url_scheme">com.sumonrh.mathwhiz</string>
+</resources>
